@@ -31,4 +31,4 @@ Intended public URL: https://virojet.github.io/
 
 Install buttons link directly to each project's `.user.js` URL. Tampermonkey handles the installation prompt. No mod code executes on this website. Links track the latest main/default branch rather than a fixed commit.
 
-The experimental BetterHUD Sidebar Test is labeled separately and does not auto-update. Private projects are excluded. Source and installation metadata were checked on 25 October 2026.
+Private projects are excluded. Source and installation metadata were checked on 25 October 2026.

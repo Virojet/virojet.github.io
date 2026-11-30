@@ -6,7 +6,7 @@
 (() => {
   "use strict";
 
-  const BH = (window.BH = { demos: [], version: "6.9.0" });
+  const BH = (window.BH = { demos: [], version: "6.9.1" });
   const root = document.documentElement;
   const reduce = matchMedia("(prefers-reduced-motion: reduce)");
   const ABORT = Symbol("abort");
@@ -381,7 +381,7 @@
     ]],
     ["chat", "Chat", "Hide the chat, keep its whole history, show when each message arrived, or copy it.", [
       ["Hide Chat", "Completely hides the in-game chat, including the chat box in the bottom-left corner.", "messages"],
-      ["Infinite Chat History", "Stops the game deleting old chat messages, so the whole match's chat is kept. Pause or open chat and scroll up to read it back.", "chat log scroll back messages", "on"],
+      ["Long Chat History", "Keeps older chat messages up to your chosen line limit (500, 1,000, or 2,000 lines). Pause or open chat and scroll up to read them back.", "chat log scroll back messages long infinite history limit cap", "on"],
       ["Chat Timestamps", "When you pause, each chat message shows the time it arrived. The chat you see while playing doesn't change.", "chat time times timestamp timestamps clock when sent arrived hour minute"],
       ["Join From Chat", "Underlines a game code said in chat (like cask-zips-vent). Click it, confirm, and you leave the match and join that game.", "chat code join game private link click friend invite", "on"],
       ["Crosshair Codes in Chat", "Underlines a crosshair code said in chat (one that starts with X- or SSB-, or a Valorant code). Hover it to see the crosshair; click it to save it as a profile.", "chat crosshair code detect preview hover import save profile share valorant", "on"],
@@ -752,7 +752,7 @@
     allM.push({ k: 14, d: 6 }); // the match just played (57th)
     const lim = range === "all" ? 0 : +range || 50;
     const M = lim ? allM.slice(-lim) : allM;
-    const W = 660, H = 170, L = 40, RM = 14, T = 12, B = 26, pw = W - L - RM, ph = H - T - B;
+    const W = 660, H = 144, L = 40, RM = 14, T = 10, B = 24, pw = W - L - RM, ph = H - T - B;
     const kd = m => m.k / Math.max(1, m.d);
     const top = Math.max(4, Math.ceil(Math.max(...M.map(kd))));
     const X = i => r2(L + (i / Math.max(1, M.length - 1)) * pw);
@@ -776,8 +776,8 @@
     const rangePills = [["50", "50"], ["100", "100"], ["250", "250"], ["all", "All"]]
       .map(([v, lbl]) => `<span${range === v ? ' class="on"' : ""} data-prog-range="${v}">${lbl}</span>`).join("");
     const spanTxt = M.length < allM.length ? `last ${M.length} of ${allM.length} matches` : `${allM.length} matches`;
-    const table = (title, col, rows) =>
-      `<div class="pcard"><div class="team-hdr"><span class="team-name">${title}</span></div><table class="pt"><thead><tr><th>${col}</th><th>Matches</th><th>KDR</th></tr></thead>` +
+    const table = (title, col, rows, extraCls, info) =>
+      `<div class="pcard${extraCls ? " " + extraCls : ""}"><div class="team-hdr"><span class="team-name">${title}</span>${info ? `<span class="team-info">${info}</span>` : ""}</div><table class="pt"><thead><tr><th>${col}</th><th>Matches</th><th>KDR</th></tr></thead>` +
       `<tbody>${rows.map(([n, g, k]) => `<tr><td>${n}</td><td>${g}</td><td>${k}</td></tr>`).join("")}</tbody></table></div>`;
     return `<div class="prog" hidden><div class="pcard"><div class="team-hdr"><span class="team-name">KDR by match</span><span class="team-info">${spanTxt}</span>` +
       `<span class="prog-ctrls"><span class="seg seg-range" role="group" aria-label="Range">${rangePills}</span>` +
@@ -785,9 +785,11 @@
       `<svg class="chart" viewBox="0 0 ${W} ${H}" aria-hidden="true">${s}</svg>` +
       `<div class="prog-foot"><span>Dots: each match with 2+ kills or 3+ deaths · line: average of the last ${win}</span><span class="trend">Last 10: KDR ${(k1 / d1).toFixed(2)} · ${allM.length >= 20 ? "prior 10" : "before them"}: ${(k0 / d0).toFixed(2)}</span></div></div>` +
       '<div class="ptbls">' +
-      table("By map", "Map", [["Castle", 21, "2.31"], ["Shipyard", 11, "1.84"], ["Moonbase", 9, "2.12"], ["Dirt", 9, "1.62"]]) +
-      table("By mode", "Mode", [["Teams", 27, "2.24"], ["Free for All", 12, "1.71"], ["Capture the Spatula", 7, "2.05"], ["King of the Coop", 4, "1.38"]]) +
-      "</div></div>";
+      table("By map", "Map", [["Castle", 21, "2.31"], ["Shipyard", 11, "1.84"], ["Moonbase", 9, "2.12"]]) +
+      table("By mode", "Mode", [["Teams", 27, "2.24"], ["Free for All", 12, "1.71"], ["Capture the Spatula", 7, "2.05"]]) +
+      "</div>" +
+      table("By session", "Session", [["Today · 19:20", 6, "2.41"], ["Yesterday · 21:05", 9, "2.08"], ["Nov 25 · 18:40", 5, "1.86"]], "psess", "30 min gap") +
+      "</div>";
   };
 
   const HISTORY = {
