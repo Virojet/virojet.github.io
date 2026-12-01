@@ -6,7 +6,7 @@
 (() => {
   "use strict";
 
-  const BH = (window.BH = { demos: [], version: "6.9.1" });
+  const BH = (window.BH = { demos: [], version: "6.9.3" });
   const root = document.documentElement;
   const reduce = matchMedia("(prefers-reduced-motion: reduce)");
   const ABORT = Symbol("abort");
@@ -843,7 +843,25 @@
           c.$(".sp-acts").innerHTML = `<i class="sb2">${ico("list")}</i><i class="sb2 danger">${ico("x")}</i>`;
         },
       });
-      await c.wait(700);
+      await c.wait(2200);
+      // All: every saved match in the chart (drawn again), then down to By session. Instant / reduced motion ends here.
+      await c.click(c.$('[data-prog-range="all"]'), {
+        then: () => {
+          const old = c.$(".prog");
+          old.insertAdjacentHTML("afterend", progressHTML("all"));
+          old.remove();
+          c.$(".prog").hidden = false;
+        },
+      });
+      await c.wait(2400);
+      const prog = c.$(".prog");
+      await c.move(prog, { fx: 0.62, fy: 0.6 });
+      const end = prog.scrollHeight - prog.clientHeight;
+      for (let i = 1; end > 0 && i <= 20; i++) { // scroll down to By session, like a mouse wheel
+        prog.scrollTop = Math.round(end * easeIO(i / 20));
+        await c.wait(40);
+      }
+      if (c.instant) prog.scrollTop = end;
       c.cursorOff();
       await c.wait(3200);
     },

@@ -31,4 +31,4 @@ Intended public URL: https://virojet.github.io/
 
 Install buttons link directly to each project's `.user.js` URL. Tampermonkey handles the installation prompt. No mod code executes on this website. Links track the latest main/default branch rather than a fixed commit.
 
-Private projects are excluded. Source and installation metadata were checked on 25 October 2026.
+Private projects are excluded. Source and installation metadata were checked on 1 December 2026.

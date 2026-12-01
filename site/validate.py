@@ -13,12 +13,17 @@ catalog=json.loads((Path(__file__).resolve().parent/'catalog.json').read_text(en
 class Page(HTMLParser):
     def __init__(self):
         super().__init__();self.ids=[];self.refs=[];self.anchors=[];self.h1s=0;self.lang=None;self.text=[]
+        self.og_urls=0;self.canonicals=0;self.filters=[];self.groups=Counter()
     def handle_starttag(self,tag,attrs):
         a=dict(attrs)
         if 'id' in a:self.ids.append(a['id'])
         if tag=='html':self.lang=a.get('lang')
         if tag=='h1':self.h1s+=1
         if tag=='a' and 'href' in a:self.anchors.append(a)
+        if tag=='meta' and a.get('property')=='og:url':self.og_urls+=1
+        if tag=='link' and 'canonical' in (a.get('rel') or '').split():self.canonicals+=1
+        if tag=='button' and 'data-filter' in a:self.filters.append(a['data-filter'])
+        if 'data-mod-card' in a:self.groups[a.get('data-group')]+=1
         if 'src' in a:self.refs.append(a['src'])
         if 'href' in a:self.refs.append(a['href'])
     def handle_data(self,data):self.text.append(data)
@@ -28,6 +33,10 @@ for file in sorted(root.rglob('*.html')):
     name=file.relative_to(root).as_posix()
     if page.lang!='en':errors.append(f'{name}: missing language')
     if page.h1s!=1:errors.append(f'{name}: expected one h1, got {page.h1s}')
+    if page.og_urls>1:errors.append(f'{name}: {page.og_urls} og:url tags')
+    if page.canonicals>1:errors.append(f'{name}: {page.canonicals} canonical links')
+    for f in page.filters:
+        if f!='all' and not page.groups[f]:errors.append(f'{name}: filter "{f}" has no mods')
     duplicate=[x for x,n in Counter(page.ids).items() if n>1]
     if duplicate:errors.append(f'{name}: duplicate IDs {duplicate}')
     for a in page.anchors:
@@ -56,6 +65,13 @@ for m in catalog:
 for css in root.rglob('*.css'):
     for ref in re.findall(r'url\([\'\"]?([^\)\'\"]+)',css.read_text(encoding='utf-8-sig')):
         if not ref.startswith(('http','data:')) and not (css.parent/ref).is_file():errors.append(f'{css.name}: missing CSS image: {ref}')
+# Hashed CSS/JS that no page loads are left over from an older build.
+used={Path(unquote(urlsplit(r).path)).name for pg in pages.values() for r in pg.refs}
+for f in [*root.rglob('styles-*.css'),*root.rglob('app-*.js')]:
+    if f.name not in used:errors.append(f'{f.relative_to(root).as_posix()}: stale build file (no page loads it)')
+library = pages.get(root/'archive/mods/index.html')
+if library and set(library.filters)-{'all'} != {m['category'] for m in catalog}:
+    errors.append(f'Library filters {sorted(set(library.filters)-{"all"})} differ from catalog categories')
 archive = root/'archive'
 homepage = pages.get(root/'index.html')
 if not homepage or 'fan-made mod for Shell Shockers' not in ''.join(homepage.text):

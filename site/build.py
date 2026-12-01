@@ -4,6 +4,7 @@ import json
 import os
 import shutil
 import hashlib
+import time
 from html import escape
 from pathlib import Path
 
@@ -19,6 +20,33 @@ SITE_OUT=Path(ARGS.output).resolve()
 OUT=SITE_OUT/'archive'
 HOME_SHOWCASE=BY_ID['better-hud']['showcase']
 ORIGIN=ARGS.origin.rstrip('/')
+# Every file in the output is made again below, so the last build's files go first: renamed hashed CSS/JS and assets
+# that were dropped would otherwise stay published. Only a folder that is already this build's output (or empty) is
+# cleared, and a CNAME or dotfile someone added is kept.
+KEEP={'CNAME'}
+if SITE_OUT.is_dir():
+    entries=list(SITE_OUT.iterdir())
+    if entries and not ((SITE_OUT/'.nojekyll').exists() and (SITE_OUT/'sitemap.xml').exists()):
+        raise SystemExit(f'{SITE_OUT} is not empty and is not a previous site build; refusing to clear it')
+    # Files are deleted (the two marker files last, so a clean that stops halfway still looks like a site build next
+    # time); emptied folders are removed where Windows allows it (OneDrive can refuse a folder for a while, and an
+    # empty folder publishes nothing).
+    def clear(f):
+        for attempt in range(20):
+            try:
+                f.unlink();return
+            except PermissionError:
+                if attempt==19:raise
+                try:os.chmod(f,0o666)
+                except OSError:pass
+                time.sleep(.25)
+    kept=lambda e:e.name in KEEP or (e.name.startswith('.') and e.name!='.nojekyll')
+    tops=[e for e in entries if not kept(e)]
+    files=[f for e in tops for f in ([e] if e.is_file() else e.rglob('*')) if f.is_file()]
+    for f in sorted(files,key=lambda f:f.parent==SITE_OUT and f.name in ('.nojekyll','sitemap.xml')):clear(f)
+    for d in sorted((d for e in tops if e.is_dir() for d in [e,*e.rglob('*')] if d.is_dir()),key=lambda d:-len(d.parts)):
+        try:d.rmdir()
+        except OSError:pass
 OUT.mkdir(parents=True,exist_ok=True)
 E=lambda s:escape(str(s),quote=True)
 MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']
@@ -119,13 +147,13 @@ def library():
     for m in MODS:
         search=E((m['title']+' '+m['category']+' '+m['description']).lower())
         cards+=f'<a class="mod-tile" data-mod-card data-group="{E(m["category"])}" data-search="{search}" href="{link(mpath(m))}"><div class="tile-top">{icon(m["mark"])}<span class="tile-meta">v{E(m["version"])}</span></div><div><h2>{E(m["title"])}</h2><p>{E(m["description"])}</p></div><div class="tile-bottom"><span>{E(m["category"])}</span>Explore mod{icon("arrow","arrow")}</div></a>'
-    filters=''.join(f'<button type="button" data-filter="{E(g)}" aria-pressed="{"true" if g=="all" else "false"}">{"All" if g=="all" else E(g)}</button>' for g in ['all','Core','Controls','Audio','Themes','Other tools','Experimental'])
+    filters=''.join(f'<button type="button" data-filter="{E(g)}" aria-pressed="{"true" if g=="all" else "false"}">{"All" if g=="all" else E(g)}</button>' for g in ['all',*(g for g in GROUPS if any(m['category']==g for m in MODS))])
     body=f'<header class="library-heading"><div class="eyebrow">THE COLLECTION</div><h1>A better setup starts here.</h1><p>Browse Virojet’s Shell Shockers mods, themes and tools. Every project has its own overview, Tampermonkey guide and direct install link.</p></header><div class="library-tools"><div class="library-search">{icon("search")}<label class="sr-only" for="library-search">Search all mods</label><input id="library-search" type="search" placeholder="Search the collection…" autocomplete="off"></div><div class="filters" role="group" aria-label="Filter mods">{filters}</div></div><p class="result-count" id="result-count" role="status">{len(MODS)} projects</p><div class="library-grid">{cards}</div><p class="empty" id="library-empty" hidden>No matching mods. Try another search or choose All.</p>'
     layout(page,'All mods',body,None,'library')
 
 def guide():
     page='guide/index.html';link=lambda p:rel(p,page)
-    body=f'''<header class="install-heading"><div class="eyebrow">GET STARTED</div><h1>From download to in-game.</h1><p>All the mods in this library install through Tampermonkey. Choose a mod, follow its guide, and make your setup your own.</p></header><div class="guide-body"><section class="step"><span class="step-index">1</span><div><h2>Install Tampermonkey for your browser</h2><p>Use the official extension marketplace for your desktop browser.</p><div class="browser-links"><a href="https://chromewebstore.google.com/detail/tampermonkey/dhdgffkkebhmkfjojejmpbldmpobfkfo" target="_blank" rel="noopener noreferrer">Chrome / Brave ↗</a><a href="https://microsoftedge.microsoft.com/addons/detail/tampermonkey/iikmkjmpaadaobahmlepeloendndfphd" target="_blank" rel="noopener noreferrer">Edge ↗</a><a href="https://addons.mozilla.org/firefox/addon/tampermonkey/" target="_blank" rel="noopener noreferrer">Firefox ↗</a><a href="https://www.tampermonkey.net/" target="_blank" rel="noopener noreferrer">Opera GX / other ↗</a></div><p>For Chromium browsers, check Extensions → Tampermonkey → Details → <strong>Allow User Scripts</strong>. <a class="inline" href="https://github.com/Virojet/Shell-Shockers-Better-Hud-Mod#allow-user-scripts" target="_blank" rel="noopener noreferrer">Detailed browser setup ↗</a></p></div></section><section class="step"><span class="step-index">2</span><div><h2>Choose a mod and open its install page</h2><p>Use a mod’s Install tab. Its latest-version button opens the actual .user.js file from Virojet’s GitHub repository, so Tampermonkey can display the installation prompt. Select <strong>Install</strong> there.</p><a class="button" href="{link('mods/index.html')}">Browse all mods{icon('arrow','arrow')}</a></div></section><section class="step"><span class="step-index">3</span><div><h2>Reload and open your settings</h2><p>Reload Shell Shockers after installing a game mod. BetterHUD adds MODS and CROSSHAIR tabs to Settings. Other mods show their own instructions on their install pages. The YouTube tool needs a YouTube reload instead.</p></div></section><aside class="note">{icon('info')}<div><strong>Build a setup that works together</strong><p>Use one theme at a time. BetterHUD already includes Match History, so a separate Stats Mod is optional. When using Mod Menu to run a script, disable its separate Tampermonkey copy. Keep experimental BetterHUD builds separate from the stable release.</p></div></aside><details class="help"><summary>What happens when a mod is updated?</summary><p>Install links follow the repository’s main or default branch. Tampermonkey can check the script’s update URL for newer versions. The experimental sidebar build has no automatic update URL. Each mod’s install page shows the date its version was last checked.</p></details><div class="creator-strip"><img src="{link('assets/avatar.webp')}" alt="Virojet avatar" width="45" height="45"><div><h2>Built by Virojet.</h2><p>Shell Shockers gameplay, montages and mods.</p></div>{external('https://www.youtube.com/@subtovirojet','YouTube')}</div></div>'''
+    body=f'''<header class="install-heading"><div class="eyebrow">GET STARTED</div><h1>From download to in-game.</h1><p>All the mods in this library install through Tampermonkey. Choose a mod, follow its guide, and make your setup your own.</p></header><div class="guide-body"><section class="step"><span class="step-index">1</span><div><h2>Install Tampermonkey for your browser</h2><p>Use the official extension marketplace for your desktop browser.</p><div class="browser-links"><a href="https://chromewebstore.google.com/detail/tampermonkey/dhdgffkkebhmkfjojejmpbldmpobfkfo" target="_blank" rel="noopener noreferrer">Chrome / Brave ↗</a><a href="https://microsoftedge.microsoft.com/addons/detail/tampermonkey/iikmkjmpaadaobahmlepeloendndfphd" target="_blank" rel="noopener noreferrer">Edge ↗</a><a href="https://addons.mozilla.org/firefox/addon/tampermonkey/" target="_blank" rel="noopener noreferrer">Firefox ↗</a><a href="https://www.tampermonkey.net/" target="_blank" rel="noopener noreferrer">Opera GX / other ↗</a></div><p>For Chromium browsers, check Extensions → Tampermonkey → Details → <strong>Allow User Scripts</strong>. <a class="inline" href="https://github.com/Virojet/Shell-Shockers-Better-Hud-Mod#allow-user-scripts" target="_blank" rel="noopener noreferrer">Detailed browser setup ↗</a></p></div></section><section class="step"><span class="step-index">2</span><div><h2>Choose a mod and open its install page</h2><p>Use a mod’s Install tab. Its latest-version button opens the actual .user.js file from Virojet’s GitHub repository, so Tampermonkey can display the installation prompt. Select <strong>Install</strong> there.</p><a class="button" href="{link('mods/index.html')}">Browse all mods{icon('arrow','arrow')}</a></div></section><section class="step"><span class="step-index">3</span><div><h2>Reload and open your settings</h2><p>Reload Shell Shockers after installing a game mod. BetterHUD adds MODS and CROSSHAIR tabs to Settings. Other mods show their own instructions on their install pages. The YouTube tool needs a YouTube reload instead.</p></div></section><aside class="note">{icon('info')}<div><strong>Build a setup that works together</strong><p>Use one theme at a time. BetterHUD already includes Match History, so a separate Stats Mod is optional. When using Mod Menu to run a script, disable its separate Tampermonkey copy.</p></div></aside><details class="help"><summary>What happens when a mod is updated?</summary><p>Install links follow the repository’s main or default branch. Tampermonkey can check the script’s update URL for newer versions. The experimental sidebar build has no automatic update URL. Each mod’s install page shows the date its version was last checked.</p></details><div class="creator-strip"><img src="{link('assets/avatar.webp')}" alt="Virojet avatar" width="45" height="45"><div><h2>Built by Virojet.</h2><p>Shell Shockers gameplay, montages and mods.</p></div>{external('https://www.youtube.com/@subtovirojet','YouTube')}</div></div>'''
     layout(page,'Installation guide',body,None,'guide')
 
 css=(SOURCE/'base.css').read_text(encoding='utf-8-sig')+'\n.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}\n'
@@ -168,8 +196,13 @@ shutil.copytree(SOURCE/HOME_SHOWCASE, SITE_OUT, dirs_exist_ok=True)
 home = SITE_OUT/'index.html'
 html = home.read_text(encoding='utf-8')
 home_url = E(ORIGIN + '/')
-metadata = f'<link rel="canonical" href="{home_url}">\n<meta property="og:url" content="{home_url}">'
-home.write_text(html.replace('</head>', metadata + '\n</head>', 1), encoding='utf-8')
+# The showcase page may carry its own canonical / og:url already: add only what is missing, never a second one.
+metadata = '\n'.join(tag for test, tag in (('rel="canonical"', f'<link rel="canonical" href="{home_url}">'),
+                                           ('property="og:url"', f'<meta property="og:url" content="{home_url}">'))
+                     if test not in html)
+if metadata:
+    html = html.replace('</head>', metadata + '\n</head>', 1)
+home.write_text(html, encoding='utf-8')
 
 archive_pages = sorted(p.relative_to(OUT).as_posix() for p in OUT.rglob('index.html'))
 legacy_pages = ['mods/index.html', 'guide/index.html']

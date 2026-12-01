@@ -5,7 +5,7 @@
     "file": "Shell-Shockers-Better-Hud.user.js",
     "group": "Core",
     "name": "Shell Shockers Better UI",
-    "version": "6.9.1",
+    "version": "6.9.3",
     "description": "Customize Shell Shockers with a crosshair editor, chat tools, HUD controls, live stats and match history, all in the game’s interface.",
     "downloadURL": "https://raw.githubusercontent.com/Virojet/Shell-Shockers-Better-Hud-Mod/main/Shell-Shockers-Better-Hud.user.js",
     "updateURL": "https://raw.githubusercontent.com/Virojet/Shell-Shockers-Better-Hud-Mod/main/Shell-Shockers-Better-Hud.meta.js",
@@ -53,7 +53,7 @@
     "file": "Shell-Shockers-Mod-Menu.user.js",
     "group": "Core",
     "name": "Shell Shockers Mod Menu",
-    "version": "1.9.0",
+    "version": "1.9.1",
     "description": "Manage Shell Shockers mods and themes from one menu. Add scripts, edit their code and back up your setup.",
     "downloadURL": "https://raw.githubusercontent.com/Virojet/Shell-Shockers-Mod-Menu/main/Shell-Shockers-Mod-Menu.user.js",
     "updateURL": "https://raw.githubusercontent.com/Virojet/Shell-Shockers-Mod-Menu/main/Shell-Shockers-Mod-Menu.user.js",
@@ -88,7 +88,7 @@
     "file": "Shell-Shockers-Stats-Mod.user.js",
     "group": "Core",
     "name": "Shell Shockers Stats Mod",
-    "version": "2.0.6",
+    "version": "2.0.7",
     "description": "Track your kills, deaths and KDR in Shell Shockers, then review saved scoreboards or share them as images.",
     "downloadURL": "https://raw.githubusercontent.com/Virojet/Shell-Shockers-Stats-Mod/main/Shell-Shockers-Stats-Mod.user.js",
     "updateURL": "https://raw.githubusercontent.com/Virojet/Shell-Shockers-Stats-Mod/main/Shell-Shockers-Stats-Mod.user.js",
@@ -101,7 +101,7 @@
     "features": [
       [
         "Match history",
-        "Filter your last 40 matches by map or game mode, rename them, or open a full scoreboard."
+        "Keep 40 matches or more, filter them by map or game mode, rename them, or open a full scoreboard."
       ],
       [
         "Live scoreboard",
@@ -109,7 +109,7 @@
       ],
       [
         "Export and share",
-        "Download the filtered history as JSON or CSV, or copy or save a scoreboard image."
+        "Copy a scoreboard as text for Discord, copy or save it as an image, or download the filtered history as JSON or CSV."
       ]
     ],
     "settings": "Use the round Match History button on the home screen, or set its shortcut in Settings > Keybindings.",
@@ -123,7 +123,7 @@
     "file": "Shell-Shockers-Valorant-Sensitivity.user.js",
     "group": "Controls",
     "name": "Shell Shockers Valorant Sensitivity",
-    "version": "1.0.2",
+    "version": "1.0.3",
     "description": "Use your Valorant mouse sensitivity in Shell Shockers for hip fire, aiming down sights and scoped aiming.",
     "downloadURL": "https://raw.githubusercontent.com/Virojet/Shell-Shockers-Valorant-Sensitivity/main/Shell-Shockers-Valorant-Sensitivity.user.js",
     "updateURL": "https://raw.githubusercontent.com/Virojet/Shell-Shockers-Valorant-Sensitivity/main/Shell-Shockers-Valorant-Sensitivity.user.js",
@@ -158,7 +158,7 @@
     "file": "Shell-Shockers-Crosshair-Mod.user.js",
     "group": "Controls",
     "name": "Shell Shockers Crosshair Mod",
-    "version": "1.0.2",
+    "version": "1.0.3",
     "description": "Customize crosshair arms, center marks and outlines in Shell Shockers. Preview your design, save profiles and share codes.",
     "downloadURL": "https://raw.githubusercontent.com/Virojet/Shell-Shockers-Crosshair-Mod/main/Shell-Shockers-Crosshair-Mod.user.js",
     "updateURL": "https://raw.githubusercontent.com/Virojet/Shell-Shockers-Crosshair-Mod/main/Shell-Shockers-Crosshair-Mod.meta.js",
@@ -193,7 +193,7 @@
     "file": "Shell-Shockers-Gun-Sounds.user.js",
     "group": "Audio",
     "name": "Shell Shockers Gun Sounds",
-    "version": "1.6.6",
+    "version": "1.6.7",
     "description": "Set the sounds of primary guns, pistols, reloads, melee swings and empty clicks using built-in clips or your own audio.",
     "downloadURL": "https://raw.githubusercontent.com/Virojet/Shell-Shockers-Gun-Sounds/main/Shell-Shockers-Gun-Sounds.user.js",
     "updateURL": "https://raw.githubusercontent.com/Virojet/Shell-Shockers-Gun-Sounds/main/Shell-Shockers-Gun-Sounds.user.js",
@@ -228,7 +228,7 @@
     "file": "Shell-Shockers-Valorant-Kill-Sounds.user.js",
     "group": "Audio",
     "name": "Shell Shockers Valorant Kill Sounds",
-    "version": "1.2.4",
+    "version": "1.2.5",
     "description": "Play a sound and matching kill banner as your Shell Shockers streak climbs. Choose a preset pack or bring your own audio.",
     "downloadURL": "https://raw.githubusercontent.com/Virojet/Shell-Shockers-Valorant-Kill-Sounds/main/Shell-Shockers-Valorant-Kill-Sounds.user.js",
     "updateURL": "https://raw.githubusercontent.com/Virojet/Shell-Shockers-Valorant-Kill-Sounds/main/Shell-Shockers-Valorant-Kill-Sounds.user.js",
@@ -298,7 +298,7 @@
     "file": "Shell-Shockers-Blossom-V4.user.js",
     "group": "Themes",
     "name": "Blossom V4 Theme",
-    "version": "4.0.10",
+    "version": "4.0.11",
     "description": "Style Shell Shockers with cherry blossom artwork, black and pink menus, a pink HUD and themed Better HUD panels.",
     "downloadURL": "https://raw.githubusercontent.com/Virojet/Shell-Shockers-Blossom-V4-Theme/main/Shell-Shockers-Blossom-V4.user.js",
     "updateURL": "https://raw.githubusercontent.com/Virojet/Shell-Shockers-Blossom-V4-Theme/main/Shell-Shockers-Blossom-V4.user.js",
