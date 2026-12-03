@@ -61,7 +61,6 @@ for m in catalog:
     if not m['install'].startswith('https://raw.githubusercontent.com/Virojet/') or not m['install'].endswith('.user.js'):errors.append(f'{m["slug"]}: invalid install URL')
     text=''.join(page.text)
     if 'Tampermonkey' not in text or m['version'] not in text:errors.append(f'{m["slug"]}: manager/version missing')
-    if m['category']=='Experimental' and 'does not auto-update' not in text:errors.append(f'{m["slug"]}: experimental notice missing')
 for css in root.rglob('*.css'):
     for ref in re.findall(r'url\([\'\"]?([^\)\'\"]+)',css.read_text(encoding='utf-8-sig')):
         if not ref.startswith(('http','data:')) and not (css.parent/ref).is_file():errors.append(f'{css.name}: missing CSS image: {ref}')

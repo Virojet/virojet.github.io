@@ -193,7 +193,7 @@
     "file": "Shell-Shockers-Gun-Sounds.user.js",
     "group": "Audio",
     "name": "Shell Shockers Gun Sounds",
-    "version": "1.6.7",
+    "version": "1.6.8",
     "description": "Set the sounds of primary guns, pistols, reloads, melee swings and empty clicks using built-in clips or your own audio.",
     "downloadURL": "https://raw.githubusercontent.com/Virojet/Shell-Shockers-Gun-Sounds/main/Shell-Shockers-Gun-Sounds.user.js",
     "updateURL": "https://raw.githubusercontent.com/Virojet/Shell-Shockers-Gun-Sounds/main/Shell-Shockers-Gun-Sounds.user.js",
@@ -220,7 +220,7 @@
     "settings": "Open Settings > the speaker tab > Gun Sounds, under Language and Kill Sounds. Expand the Gun Sounds heading, choose your sounds, then press Confirm.",
     "note": "No audio plays on this website. The mod's own volume works alongside the game's Sound Effects volume.",
     "mark": "wave",
-    "verified_on": "2026-12-01"
+    "verified_on": "2026-12-03"
   },
   {
     "slug": "valorant-kill-sounds",
@@ -263,7 +263,7 @@
     "file": "Shell-Shockers-Cherry-Blossom.user.js",
     "group": "Themes",
     "name": "Shell Shockers Cherry Blossom Theme",
-    "version": "2.1.3",
+    "version": "2.1.4",
     "description": "Give Shell Shockers pink and plum menus, falling petals and a matching cherry blossom loading screen.",
     "downloadURL": "https://raw.githubusercontent.com/Virojet/Shell-Shockers-Cherry-Blossom-Theme/main/Shell-Shockers-Cherry-Blossom.user.js",
     "updateURL": "https://raw.githubusercontent.com/Virojet/Shell-Shockers-Cherry-Blossom-Theme/main/Shell-Shockers-Cherry-Blossom.user.js",
@@ -290,7 +290,7 @@
     "settings": "Reload Shell Shockers after installing. The theme applies automatically. Disable it in Tampermonkey and reload to return to the normal theme.",
     "note": "Use one theme at a time. Running multiple themes together can mix their colors.",
     "mark": "flower",
-    "verified_on": "2026-11-30"
+    "verified_on": "2026-12-03"
   },
   {
     "slug": "blossom-v4",
@@ -333,7 +333,7 @@
     "file": "Shell-Shockers-Smoke-Logo.user.js",
     "group": "Themes",
     "name": "Shell Shockers Smoke Logo",
-    "version": "1.0.4",
+    "version": "1.0.5",
     "description": "Put a picture from your computer on grenade and rocket smoke. The puffs keep their shape, opacity and fade.",
     "downloadURL": "https://raw.githubusercontent.com/Virojet/Shell-Shockers-Smoke-Logo/main/Shell-Shockers-Smoke-Logo.user.js",
     "updateURL": "https://raw.githubusercontent.com/Virojet/Shell-Shockers-Smoke-Logo/main/Shell-Shockers-Smoke-Logo.user.js",
@@ -360,7 +360,7 @@
     "settings": "Open Settings > the third tab with the screen and speaker icons > Smoke Logo. Choose an image, tick Show on grenade smoke, then press Confirm.",
     "note": "Supports PNG, JPG, GIF, WebP and SVG images under 8 MB. Settings and the picture are kept per site. Use one smoke-logo mod at a time: Smoke Logo and Shellstrike Mod put a logo on the same smoke.",
     "mark": "spark",
-    "verified_on": "2026-11-30"
+    "verified_on": "2026-12-02"
   },
   {
     "slug": "shellstrike-mod",
@@ -368,7 +368,7 @@
     "file": "Shell-Shockers-Shellstrike-Mod.user.js",
     "group": "Themes",
     "name": "Shellshockers Shellstrike Mod",
-    "version": "1.0.3",
+    "version": "1.0.4",
     "description": "Fixed Shellstrike logos on blast smoke, yolk bursts and shell fragments. No settings.",
     "downloadURL": "https://raw.githubusercontent.com/Virojet/Shell-Shockers-Shellstrike-Mod/main/Shell-Shockers-Shellstrike-Mod.user.js",
     "updateURL": "https://raw.githubusercontent.com/Virojet/Shell-Shockers-Shellstrike-Mod/main/Shell-Shockers-Shellstrike-Mod.meta.js",
@@ -395,7 +395,7 @@
     "settings": "Shellstrike has no settings. Install it, reload Shell Shockers, then throw a grenade or rocket to see the effect.",
     "note": "The fixed logo is embedded in the script. Use one smoke-logo mod at a time: Shellstrike Mod and Smoke Logo put a logo on the same smoke.",
     "mark": "spark",
-    "verified_on": "2026-11-11"
+    "verified_on": "2026-12-02"
   },
   {
     "slug": "hide-youtube-feed",
