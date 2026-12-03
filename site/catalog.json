@@ -5,7 +5,7 @@
     "file": "Shell-Shockers-Better-Hud.user.js",
     "group": "Core",
     "name": "Shell Shockers Better UI",
-    "version": "6.9.3",
+    "version": "6.9.5",
     "description": "Customize Shell Shockers with a crosshair editor, chat tools, HUD controls, live stats and match history, all in the game’s interface.",
     "downloadURL": "https://raw.githubusercontent.com/Virojet/Shell-Shockers-Better-Hud-Mod/main/Shell-Shockers-Better-Hud.user.js",
     "updateURL": "https://raw.githubusercontent.com/Virojet/Shell-Shockers-Better-Hud-Mod/main/Shell-Shockers-Better-Hud.meta.js",
@@ -44,7 +44,7 @@
     "settings": "Open Shell Shockers Settings, then choose MODS or CROSSHAIR.",
     "note": "Match History is included. You do not need the standalone Stats Mod alongside BetterHUD.",
     "mark": "crosshair",
-    "verified_on": "2026-11-30",
+    "verified_on": "2026-12-03",
     "showcase": "better-hud"
   },
   {
@@ -53,7 +53,7 @@
     "file": "Shell-Shockers-Mod-Menu.user.js",
     "group": "Core",
     "name": "Shell Shockers Mod Menu",
-    "version": "1.9.1",
+    "version": "1.9.2",
     "description": "Manage Shell Shockers mods and themes from one menu. Add scripts, edit their code and back up your setup.",
     "downloadURL": "https://raw.githubusercontent.com/Virojet/Shell-Shockers-Mod-Menu/main/Shell-Shockers-Mod-Menu.user.js",
     "updateURL": "https://raw.githubusercontent.com/Virojet/Shell-Shockers-Mod-Menu/main/Shell-Shockers-Mod-Menu.user.js",
@@ -80,7 +80,7 @@
     "settings": "Press the backtick key below Esc, or click the puzzle-piece icon next to the settings gear on the home screen.",
     "note": "If Mod Menu runs a script, disable that script's separate Tampermonkey copy. Some changes need a game reload to fully apply or remove.",
     "mark": "grid",
-    "verified_on": "2026-11-28"
+    "verified_on": "2026-12-03"
   },
   {
     "slug": "stats",
@@ -88,7 +88,7 @@
     "file": "Shell-Shockers-Stats-Mod.user.js",
     "group": "Core",
     "name": "Shell Shockers Stats Mod",
-    "version": "2.0.7",
+    "version": "2.0.8",
     "description": "Track your kills, deaths and KDR in Shell Shockers, then review saved scoreboards or share them as images.",
     "downloadURL": "https://raw.githubusercontent.com/Virojet/Shell-Shockers-Stats-Mod/main/Shell-Shockers-Stats-Mod.user.js",
     "updateURL": "https://raw.githubusercontent.com/Virojet/Shell-Shockers-Stats-Mod/main/Shell-Shockers-Stats-Mod.user.js",
@@ -115,7 +115,7 @@
     "settings": "Use the round Match History button on the home screen, or set its shortcut in Settings > Keybindings.",
     "note": "Better HUD already includes Match History. Stats Mod steps aside while Better HUD is active.",
     "mark": "chart",
-    "verified_on": "2026-11-30"
+    "verified_on": "2026-12-03"
   },
   {
     "slug": "valorant-sensitivity",
@@ -150,7 +150,7 @@
     "settings": "Open Settings > the keyboard tab. Valorant Sensitivity appears under Mouse Speed. Set the values and press Confirm.",
     "note": "Keep your mouse at the same DPI as in Valorant. Conversion behavior is documented by the project.",
     "mark": "sliders",
-    "verified_on": "2026-11-28"
+    "verified_on": "2026-12-01"
   },
   {
     "slug": "crosshair-mod",
@@ -158,7 +158,7 @@
     "file": "Shell-Shockers-Crosshair-Mod.user.js",
     "group": "Controls",
     "name": "Shell Shockers Crosshair Mod",
-    "version": "1.0.3",
+    "version": "1.0.5",
     "description": "Customize crosshair arms, center marks and outlines in Shell Shockers. Preview your design, save profiles and share codes.",
     "downloadURL": "https://raw.githubusercontent.com/Virojet/Shell-Shockers-Crosshair-Mod/main/Shell-Shockers-Crosshair-Mod.user.js",
     "updateURL": "https://raw.githubusercontent.com/Virojet/Shell-Shockers-Crosshair-Mod/main/Shell-Shockers-Crosshair-Mod.meta.js",
@@ -185,7 +185,7 @@
     "settings": "Open Shell Shockers Settings, then choose CROSSHAIR.",
     "note": "It shares its saved crosshairs with BetterHUD and steps aside when BetterHUD runs, so you only need one of them.",
     "mark": "crosshair",
-    "verified_on": "2026-11-30"
+    "verified_on": "2026-12-03"
   },
   {
     "slug": "gun-sounds",
@@ -220,7 +220,7 @@
     "settings": "Open Settings > the speaker tab > Gun Sounds, under Language and Kill Sounds. Expand the Gun Sounds heading, choose your sounds, then press Confirm.",
     "note": "No audio plays on this website. The mod's own volume works alongside the game's Sound Effects volume.",
     "mark": "wave",
-    "verified_on": "2026-11-30"
+    "verified_on": "2026-12-01"
   },
   {
     "slug": "valorant-kill-sounds",
@@ -228,7 +228,7 @@
     "file": "Shell-Shockers-Valorant-Kill-Sounds.user.js",
     "group": "Audio",
     "name": "Shell Shockers Valorant Kill Sounds",
-    "version": "1.2.5",
+    "version": "1.2.7",
     "description": "Play a sound and matching kill banner as your Shell Shockers streak climbs. Choose a preset pack or bring your own audio.",
     "downloadURL": "https://raw.githubusercontent.com/Virojet/Shell-Shockers-Valorant-Kill-Sounds/main/Shell-Shockers-Valorant-Kill-Sounds.user.js",
     "updateURL": "https://raw.githubusercontent.com/Virojet/Shell-Shockers-Valorant-Kill-Sounds/main/Shell-Shockers-Valorant-Kill-Sounds.user.js",
@@ -255,7 +255,7 @@
     "settings": "Open Settings > the speaker tab > Kill Sounds. Select a pack, use Test, then press Confirm.",
     "note": "Works alongside BetterHUD. The effects reflect your own kills and existing game feedback.",
     "mark": "spark",
-    "verified_on": "2026-11-28"
+    "verified_on": "2026-12-03"
   },
   {
     "slug": "cherry-blossom",
@@ -325,7 +325,7 @@
     "settings": "Reload Shell Shockers. The theme applies automatically and can be managed through Tampermonkey or Mod Menu.",
     "note": "Use one theme at a time. V4 by Virojet; original Blossom V2/V3 by ThatOneGuySS; original art hosting by Foggier01.",
     "mark": "flower",
-    "verified_on": "2026-11-28"
+    "verified_on": "2026-12-01"
   },
   {
     "slug": "smoke-logo",
@@ -358,7 +358,7 @@
       ]
     ],
     "settings": "Open Settings > the third tab with the screen and speaker icons > Smoke Logo. Choose an image, tick Show on grenade smoke, then press Confirm.",
-    "note": "Supports PNG, JPG, GIF, WebP and SVG images under 8 MB. Settings and the picture are kept per site.",
+    "note": "Supports PNG, JPG, GIF, WebP and SVG images under 8 MB. Settings and the picture are kept per site. Use one smoke-logo mod at a time: Smoke Logo and Shellstrike Mod put a logo on the same smoke.",
     "mark": "spark",
     "verified_on": "2026-11-30"
   },
@@ -393,7 +393,7 @@
       ]
     ],
     "settings": "Shellstrike has no settings. Install it, reload Shell Shockers, then throw a grenade or rocket to see the effect.",
-    "note": "The fixed logo is embedded in the script. Use one particle-texture preset at a time.",
+    "note": "The fixed logo is embedded in the script. Use one smoke-logo mod at a time: Shellstrike Mod and Smoke Logo put a logo on the same smoke.",
     "mark": "spark",
     "verified_on": "2026-11-11"
   },
