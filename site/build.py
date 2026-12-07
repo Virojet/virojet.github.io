@@ -192,7 +192,7 @@ location.replace(destination)
 
 shutil.copytree(SOURCE/HOME_SHOWCASE, SITE_OUT, dirs_exist_ok=True)
 home = SITE_OUT/'index.html'
-html = home.read_text(encoding='utf-8')
+html = home.read_text(encoding='utf-8').replace('{{BETTER_HUD_VERSION}}', E(BY_ID['better-hud']['version']))
 home_url = E(ORIGIN + '/')
 # The showcase page may carry its own canonical / og:url already: add only what is missing, never a second one.
 metadata = '\n'.join(tag for test, tag in (('rel="canonical"', f'<link rel="canonical" href="{home_url}">'),

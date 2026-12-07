@@ -5,7 +5,7 @@
     "file": "Shell-Shockers-Better-Hud.user.js",
     "group": "Core",
     "name": "Shell Shockers Better UI",
-    "version": "6.9.5",
+    "version": "6.9.9",
     "description": "Customize Shell Shockers with a crosshair editor, chat tools, HUD controls, live stats and match history, all in the game’s interface.",
     "downloadURL": "https://raw.githubusercontent.com/Virojet/Shell-Shockers-Better-Hud-Mod/main/Shell-Shockers-Better-Hud.user.js",
     "updateURL": "https://raw.githubusercontent.com/Virojet/Shell-Shockers-Better-Hud-Mod/main/Shell-Shockers-Better-Hud.meta.js",
@@ -44,7 +44,7 @@
     "settings": "Open Shell Shockers Settings, then choose MODS or CROSSHAIR.",
     "note": "Match History is included. You do not need the standalone Stats Mod alongside BetterHUD.",
     "mark": "crosshair",
-    "verified_on": "2026-12-03",
+    "verified_on": "2026-12-07",
     "showcase": "better-hud"
   },
   {

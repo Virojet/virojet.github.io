@@ -13,11 +13,13 @@ catalog=json.loads((Path(__file__).resolve().parent/'catalog.json').read_text(en
 class Page(HTMLParser):
     def __init__(self):
         super().__init__();self.ids=[];self.refs=[];self.anchors=[];self.h1s=0;self.lang=None;self.text=[]
-        self.og_urls=0;self.canonicals=0;self.filters=[];self.groups=Counter()
+        self.better_hud_version=None;self.og_urls=0;self.canonicals=0;self.filters=[];self.groups=Counter()
     def handle_starttag(self,tag,attrs):
         a=dict(attrs)
         if 'id' in a:self.ids.append(a['id'])
-        if tag=='html':self.lang=a.get('lang')
+        if tag=='html':
+            self.lang=a.get('lang')
+            self.better_hud_version=a.get('data-better-hud-version')
         if tag=='h1':self.h1s+=1
         if tag=='a' and 'href' in a:self.anchors.append(a)
         if tag=='meta' and a.get('property')=='og:url':self.og_urls+=1
@@ -73,14 +75,20 @@ if library and set(library.filters)-{'all'} != {m['category'] for m in catalog}:
     errors.append(f'Library filters {sorted(set(library.filters)-{"all"})} differ from catalog categories')
 archive = root/'archive'
 homepage = pages.get(root/'index.html')
+better_hud = next(mod for mod in catalog if mod['slug'] == 'better-hud')
 if not homepage or 'fan-made mod for Shell Shockers' not in ''.join(homepage.text):
     errors.append('Homepage is missing the BetterHUD showcase')
 elif not any(a['href'] == 'archive/' for a in homepage.anchors):
     errors.append('Homepage is missing a link to the mod library archive')
+if homepage:
+    version = better_hud['version']
+    if (homepage.better_hud_version != version or f'v{version}' not in homepage.text
+            or f'Better HUD v{version}' not in homepage.text):
+        errors.append('Homepage version differs from the Better HUD catalog version')
 if not (archive/'index.html').is_file():
     errors.append('Mod library archive homepage is missing')
 
-showcase = next(mod['showcase'] for mod in catalog if mod['slug'] == 'better-hud')
+showcase = better_hud['showcase']
 legacy = {showcase: root, 'mods': archive/'mods', 'guide': archive/'guide'}
 for mod in catalog:
     path = 'mods/'+mod['slug']

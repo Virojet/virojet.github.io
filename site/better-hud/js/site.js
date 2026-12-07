@@ -2,12 +2,12 @@
    Every .stage[data-demo] gets a Demo. Its markup is rebuilt from a template on each loop, a scripted cursor acts the
    scene out, and the numbered steps beside it light up in sync. Demos run only while on screen, the Pause button stops
    them (WCAG 2.2.2), and with reduced motion each one shows its final frame, with Play to step through it once.
-   Texts, defaults and toasts come from the mod's source (src/lightweight); names and numbers are made up. */
+   Settings and dialogs follow the released mod. The animations use sample players and values. */
 (() => {
   "use strict";
 
-  const BH = (window.BH = { demos: [], version: "6.9.3" });
   const root = document.documentElement;
+  const BH = (window.BH = { demos: [], version: root.dataset.betterHudVersion });
   const reduce = matchMedia("(prefers-reduced-motion: reduce)");
   const ABORT = Symbol("abort");
   const VER = BH.version;
@@ -32,9 +32,6 @@
     stats: "<path d='M4 20h16'/><path d='M7 16v-5M12 16V6M17 16v-8'/>",
     manage: "<path d='M4 7h9M17 7h3M4 17h3M11 17h9'/><circle cx='15' cy='7' r='2'/><circle cx='9' cy='17' r='2'/>",
     search: "<circle cx='11' cy='11' r='6.5'/><path d='M20 20l-4.3-4.3'/>",
-    kbm: "<rect x='2' y='7' width='13' height='10' rx='2'/><path d='M5 10.5h1M8 10.5h1M11 10.5h1M5 13.5h7'/><rect x='17.5' y='6' width='5' height='9' rx='2.5'/>",
-    pad: "<path d='M7 8h10a5 5 0 0 1 4.8 6.3l-.6 2.2a2.3 2.3 0 0 1-4 .8L15.5 15h-7l-1.7 2.3a2.3 2.3 0 0 1-4-.8l-.6-2.2A5 5 0 0 1 7 8z'/>",
-    monitor: "<rect x='2' y='4' width='14' height='10' rx='1.5'/><path d='M6 18h6M9 14v4'/><rect x='18' y='6' width='4.5' height='12' rx='1'/>",
     chart: "<path d='M4 19h16'/><path d='M5 15l4.5-4.5 3.5 3.5L19 7.5'/>",
     list: "<path d='M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01'/>",
     dl: "<path d='M12 4v11M7 10l5 5 5-5M5 20h14'/>",
@@ -49,13 +46,14 @@
     chev: "<path d='M6 9l6 6 6-6'/>",
     grid: "<rect x='4' y='4' width='6.5' height='6.5' rx='1.3'/><rect x='13.5' y='4' width='6.5' height='6.5' rx='1.3'/><rect x='4' y='13.5' width='6.5' height='6.5' rx='1.3'/><rect x='13.5' y='13.5' width='6.5' height='6.5' rx='1.3'/>",
     speaker: "<path d='M4 9.5h3.5L12 6v12l-4.5-3.5H4z'/><path d='M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11'/>",
+    effects: "<path d='M12 3l1.8 4.9L19 9.5l-5.2 1.6L12 16l-1.8-4.9L5 9.5l5.2-1.6z'/><path d='M19 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z'/>",
+    gameplay: "<path d='M7 8h10a5 5 0 0 1 4.8 6.3l-.6 2.2a2.3 2.3 0 0 1-4 .8L15.5 15h-7l-1.7 2.3a2.3 2.3 0 0 1-4-.8l-.6-2.2A5 5 0 0 1 7 8z'/><path d='M8 10.5v3M6.5 12h3M15.5 11.5h.01M17.5 13h.01'/>",
+    others: "<rect x='3.5' y='3.5' width='7' height='7' rx='1.5'/><rect x='13.5' y='3.5' width='7' height='7' rx='1.5'/><rect x='3.5' y='13.5' width='7' height='7' rx='1.5'/><path d='M17 13.5v7M13.5 17h7'/>",
+    update: "<path d='M20 11a8 8 0 0 0-14.3-4.9L4 8M4 3v5h5M4 13a8 8 0 0 0 14.3 4.9L20 16M20 21v-5h-5'/>",
     gear: "<circle cx='12' cy='12' r='3.2'/><path d='M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5.5 5.5l1.9 1.9M16.6 16.6l1.9 1.9M5.5 18.5l1.9-1.9M16.6 7.4l1.9-1.9'/>",
     pause: "<rect x='6.5' y='5' width='3.6' height='14' rx='1' fill='currentColor' stroke='none'/><rect x='13.9' y='5' width='3.6' height='14' rx='1' fill='currentColor' stroke='none'/>",
     play: "<path d='M8 5.5v13l10.5-6.5z' fill='currentColor'/>",
     replay: "<path d='M4 12a8 8 0 1 0 2.3-5.6L4 8.7'/><path d='M4 3.5v5.2h5.2'/>",
-    discord: "<path d='M8.5 6.5a14 14 0 0 1 7 0M7.5 17.5a14 14 0 0 0 9 0'/><path d='M8.5 6.5 7 5.5C5.3 5.9 4.2 6.6 3.5 7.3 2.1 10 1.6 13.2 2 16.6c1.5 1.2 3.2 2 4.6 2.4l1.1-2M15.5 6.5l1.5-1c1.7.4 2.8 1.1 3.5 1.8 1.4 2.7 1.9 5.9 1.5 9.3-1.5 1.2-3.2 2-4.6 2.4l-1.1-2'/><circle cx='9' cy='12.5' r='1.4'/><circle cx='15' cy='12.5' r='1.4'/>",
-    youtube: "<rect x='2.5' y='5.5' width='19' height='13' rx='4'/><path d='M10 9.5v5l4.5-2.5z' fill='currentColor'/>",
-    github: "<path d='M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.2 4.2 0 0 0-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 0 0-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21'/>",
   };
   const ico = n => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${I[n]}</svg>`;
   const CURSOR = '<div class="cursor"><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M3 3l0 21 5.6-5.4 3.7 8.4 3.6-1.6-3.6-8.2 7.9-.2z" fill="#fff" stroke="#0c2f3b" stroke-width="1.8" stroke-linejoin="round"/></svg></div>';
@@ -336,20 +334,27 @@
   }
 
   /* ───────── Shared pieces of the game's UI ───────── */
+  const symbol = (id, cls = "") => `<svg class="${cls}" aria-hidden="true"><use href="#${id}"/></svg>`;
   const tabsHTML = on =>
-    `<div class="gtabs"><span class="gtab kb">${ico("kbm")}</span><span class="gtab">${ico("pad")}</span><span class="gtab">${ico("monitor")}</span>` +
+    `<div class="gtabs"><span class="gtab kb">${symbol("settings-keyboard-mouse", "mode-icon")}</span>` +
+    `<span class="gtab">${symbol("settings-controller", "mode-icon")}</span>` +
+    `<span class="gtab">${symbol("settings-display-audio", "mode-icon")}</span>` +
     `<span class="gtab${on === "mods" ? " on" : ""}">Mods</span><span class="gtab${on === "xh" ? " on" : ""}">Crosshair</span></div>`;
 
   const footHTML =
-    `<div class="gfoot"><span class="gf-dot"></span><span>Better HUD v${VER}</span><span class="gf-st">Up to date</span>` +
-    `<span class="gf-ico"><i>${ico("discord")}</i><i>${ico("youtube")}</i><i>${ico("github")}</i></span><span class="gf-by">Created by Virojet</span></div>` +
-    `<div class="gbtns"><span class="gbtn red">Cancel</span><span class="gbtn yolk">Reset to Defaults</span><span class="gbtn">Confirm</span></div>`;
+    `<div class="gfoot">${symbol("egg", "gf-egg")}<span>Better HUD v${esc(VER)}</span>` +
+    `<span class="gf-ico"><span class="gf-st">Up to date</span><i>${ico("update")}</i>` +
+    `<i>${symbol("discord-logo")}</i><i>${symbol("youtube-logo")}</i><i>${symbol("github-logo")}</i></span>` +
+    '<span class="gf-by">Created by Virojet</span></div>' +
+    '<div class="gbtns"><span class="gbtn red">Cancel</span><span class="gbtn yolk">Reset to Defaults</span><span class="gbtn">Confirm</span></div>';
 
-  /* The mod's text dialog (01-dialogs): title, text, one field, blue Cancel and a green OK. */
-  const dlg = (id, title, text, ph, ok, o = {}) =>
-    `<div class="dlg-ov" data-dlg="${id}" hidden><div class="dlg"><p class="dlg-t">${title}</p><p class="dlg-p">${text}</p>` +
-    `<div class="dlg-in${o.code ? " code" : ""}"><span class="q" data-ph="${esc(ph)}">${o.value ? esc(o.value) : ""}</span><i class="caret"></i></div>` +
-    `<div class="dlg-foot"><span class="gbtn blue">Cancel</span><span class="gbtn ok">${ok}</span></div></div></div>`;
+  const dlg = (id, title, text, ph, ok, o = {}) => {
+    const field = ph
+      ? `<div class="dlg-in${o.code ? " code" : ""}"><span class="q" data-ph="${esc(ph)}">${esc(o.value || "")}</span><i class="caret"></i></div>`
+      : "";
+    return `<div class="dlg-ov" data-dlg="${id}" hidden><div class="dlg"><p class="dlg-t">${esc(title)}</p><p class="dlg-p">${esc(text)}</p>${field}` +
+      `<div class="dlg-foot"><span class="gbtn blue">${esc(o.cancel || "Cancel")}</span><span class="gbtn ok">${esc(ok)}</span></div></div></div>`;
+  };
 
   /* A crosshair: four arms at a gap, an optional center dot, a black outline under the fill. */
   const xhSVG = p => {
@@ -365,149 +370,138 @@
     '<i class="gs-tower2"></i><i class="gs-ground"></i><i class="gs-crate"></i></div><i class="gs-vig"></i>' +
     `<svg class="gs-xh" viewBox="-30 -30 60 60" aria-hidden="true">${xhSVG(GAME_XH)}</svg>`;
 
-  /* ───────── 1. Tour: the MODS tab ───────── */
-  // [label, tip, search keywords, flags]. Tips and keywords are the mod's own; flags: on (its default), gear, sld, btn:<label>.
-  const PAGES = [
-    ["hud", "HUD", "Choose which parts of the in-game HUD you see.", [
-      ["Hide HP", "Hides the green health bar at the bottom center.", "health bar"],
-      ["Hide Ammo & Grenades", "Hides the bullet ammo counter and the grenade inventory.", "hide ammo grenade count"],
-      ["Hide Egg Count", "Hides your current egg count in the main account display.", ""],
-      ["Hide Best Streak", "Hides the shell streak notifications/counters.", "shell streak"],
-      ["Hide Game Stats", "Hides match versus headers, team scores, and spatula/capture status widgets.", "team scores spatula capture"],
-      ["Hide Scoreboard", "Hides the players list (scoreboard) in the top-left corner.", "hide player readouts player list leaderboard"],
-      ["Hide Kill Feed", "Hides the kill feed (who cracked who) in the top-right corner.", "killfeed kills ticker"],
-      ["Hide Challenges", "Hides the Challenges list on the respawn screen, and the Challenge Complete pop-up and its sound during a match. The home screen keeps its Challenges tab, so you can still claim rewards there.", "daily challenge rewards complete popup respawn"],
-      ["Hide Scope Lines", "Hides black overlay crosshair/lines when aiming down sniper scopes.", "sniper"],
-    ]],
-    ["chat", "Chat", "Hide the chat, keep its whole history, show when each message arrived, or copy it.", [
-      ["Hide Chat", "Completely hides the in-game chat, including the chat box in the bottom-left corner.", "messages"],
-      ["Long Chat History", "Keeps older chat messages up to your chosen line limit (500, 1,000, or 2,000 lines). Pause or open chat and scroll up to read them back.", "chat log scroll back messages long infinite history limit cap", "on"],
-      ["Chat Timestamps", "When you pause, each chat message shows the time it arrived. The chat you see while playing doesn't change.", "chat time times timestamp timestamps clock when sent arrived hour minute"],
-      ["Join From Chat", "Underlines a game code said in chat (like cask-zips-vent). Click it, confirm, and you leave the match and join that game.", "chat code join game private link click friend invite", "on"],
-      ["Crosshair Codes in Chat", "Underlines a crosshair code said in chat (one that starts with X- or SSB-, or a Valorant code). Hover it to see the crosshair; click it to save it as a profile.", "chat crosshair code detect preview hover import save profile share valorant", "on"],
-      ["Clickable Links in Chat", "Underlines web links said in chat (https://, http://, www., or common sites like discord.gg/...). Click a link, confirm the address, and it opens in a new tab.", "chat link links url urls web click open external browser discord youtube http https", "on"],
-      ["Chat Countdown", "When the game makes you wait before your next chat message, the chat box shows how many seconds are left.", ""],
-      ["Chat While Dead", "Keeps the in-game chat box working while you wait to respawn, so you can finish or send a message between lives.", "chat dead death respawn killcam type message between lives"],
-      ["Chat Mentions", "Type @ in chat to pick a player's name from a list that narrows as you type (Up and Down to choose, Tab or Enter to put it in). When another player says your name in chat, with or without @ and in any case, you hear a short ping. Click the gear to adjust the ping volume, @-only mode, and tab title badge.", "chat mention mentions @ at name tag ping notify notification sound alert autocomplete suggest player gear volume title", "on"],
-      ["Copy Chat", "", "chat copy export save text log history messages clipboard", "btn:Copy"],
-    ]],
-    ["fps", "FPS & Ping", "Raise your frame rate, and set up the FPS and ping readout.", [
-      ["Uncap FPS", "Runs the game's frames back to back while you're spawned in, never on the home screen or in menus. May increase CPU/GPU usage. A higher FPS counter does not guarantee smoother displayed frames. The gear opens Controlled Uncap and Target FPS. If your mouse feels delayed, turn on Controlled Uncap there.", "frame rate refresh hz gear options", "gear"],
-      ["Disable Anti-Aliasing", "Turns off the game's edge smoothing. Edges look more jagged, but your graphics card does less work, which can raise your FPS. Requires a page reload (F5) to take effect.", ""],
-      ["Smart Auto Detail", "Takes over from the game's Auto Detail, which needs to stay on. When your FPS drops under 40, it lowers the resolution, keeps it lower only if that helps, and raises it again when your FPS recovers. Changes wait until you die or pause, so the game doesn't stall mid-fight (unless you've been under 25 FPS for a whole minute).", "", "on"],
-      ["Render Scale", "", "resolution quality pixels hardware scaling blurry sharp lag low fps performance", "sld"],
-      ["Hide FPS", "Completely hides the FPS display from the in-game HUD.", ""],
-      ["Hide Ping", "Completely hides the ping display from the in-game HUD.", ""],
-      ["Show Frametime (ms)", "Swaps standard FPS into milliseconds per frame (frametime) readout.", "milliseconds"],
-      ["Show Session Time", "Displays a real-time count of how long you've been playing in this session.", "timer clock"],
-      ["Hide Box Background", "Removes the dark backdrop behind the in-game FPS / ping box.", "hide box fps box backdrop"],
-      ["FPS Check", "", "fps check slow lag graphics card gpu performance test", "btn:Run Check"],
-    ]],
-    ["menus", "Menus", "Extras for the home screen, pause menu and inventory.", [
-      ["Server Picker", "Adds a server region picker with live ping readouts to the home screen, beside Game Mode.", ""],
-      ["Auto-pick Best Server", "When the region list shows ping times, waits for them all (up to 5 seconds) and switches to the lowest, if it beats your region by at least 15 ms or 20%, whichever is more. A region you pick yourself stays until you turn this off and on again.", "", "on"],
-      ["Pause-Menu Volume Slider", "Adds an extra master volume slider directly under the pause weapon selection.", ""],
-      ["Show Changed Tab", "Shows the Changed tab in the MODS sidebar, listing settings that differ from their defaults with a Reset for each. Off by default.", "changed settings modified defaults reset sidebar tab optional"],
-      ["Advanced Settings", "Shows the Effects and Gameplay tabs in the MODS sidebar, and what each Manage button does under it. Off by default. The settings on the hidden tabs keep working, and searching still finds them.", "advanced extra effects gameplay game fixes sidebar tabs pages explanations manage show hide more options"],
-    ]],
-    ["stats", "Stats", "Track your kills, deaths and KDR in every match.", [
-      ["Stats Tracker", "Tracks kills, deaths, KDR and local match history.", "enable stats kdr kills deaths", "on"],
-      ["King of the Coop Stats", "Adds each player's time on the coop, captures and takeovers to the King of the Coop scoreboard and match history. Needs Stats Tracker on.", ""],
-      ["Kill Bars", "Adds a team-colored bar behind each player in the stats window and its pictures. The team's top kill count fills the row; the other bars are proportional. Off by default.", "scoreboard row fill kills team bar graph"],
-      ["Highlight Your Name", "Highlights your own row in live stats, saved matches and their pictures.", "", "on"],
-      ["Show Guns", "Shows each player's gun by their name in the stats window, Match History and the pictures (Copy Image, Download, every Stats Style): the primary they got the most kills with. Pistol, grenade and melee kills don't count. Before their first kill with a primary, it's the primary they last held; a dash when that isn't known (matches saved by older versions).", "stats weapon gun icon primary class kills league picture"],
-      ["Pin Stats on Pause Menu", "Shows a pinned compact kills/deaths/KDR overlay above the in-game pause menu's weapon select.", "keep stats pinned"],
-      ["Show Match FPS", "Match History shows each match's average and lowest FPS, from what Smart Auto Detail measured while you played, and the CSV export gets those columns. Matches are measured either way, so turning it on shows earlier ones too.", ""],
-      ["Personal Records", "Keeps your most kills and best KDR (with at least 10 kills) for each mode and map. Match History shows them, and when a match beats one, a message at the end says so. Needs Stats Tracker.", "records best personal best pb high score most kills kdr record", "on"],
-    ]],
+  /* ───────── 1. MODS tab and Advanced Settings ───────── */
+  const SECTIONS = [
+    ["hud", "HUD"], ["chat", "Chat"], ["effects", "Effects"], ["fps", "FPS & Ping"], ["menus", "Menus"],
+    ["stats", "Stats"], ["gameplay", "Gameplay"], ["others", "Other Mods"], ["manage", "Manage"],
   ];
-  const CHIPS = [["hud", "HUD"], ["chat", "Chat"], ["fps", "FPS & Ping"], ["menus", "Menus"], ["stats", "Stats"], ["manage", "Manage"]];
+  const ADVANCED_PAGES = ["effects", "gameplay"];
+  const PAGES = {
+    hud: ["Choose which parts of the in-game HUD you see.", [
+      ["Hide HP", "Hides the green health bar at the bottom center."],
+      ["Hide Ammo & Grenades", "Hides the bullet ammo counter and the grenade inventory."],
+      ["Hide Egg Count", "Hides your current egg count in the main account display."],
+      ["Hide Best Streak", "Hides the shell streak notifications and counters."],
+      ["Hide Game Stats", "Hides match headers, team scores and capture status widgets."],
+      ["Hide Scoreboard", "Hides the player list in the top-left corner."],
+      ["Hide Kill Feed", "Hides the kill feed in the top-right corner."],
+      ["Hide Challenges", "Hides the Challenges list on the respawn screen."],
+    ]],
+    menus: ["Extras for the home screen, pause menu and inventory.", [
+      ["Server Picker", "Adds a server region picker with live ping readouts beside Game Mode."],
+      ["Auto-pick Best Server", "Switches to a region with a substantially lower ping."],
+      ["Pause-Menu Volume Slider", "Adds a volume slider under the pause menu’s weapon selection."],
+      ["Show Changed Tab", "Lists settings that differ from their defaults in the sidebar."],
+      ["Advanced Settings", "Shows Effects and Gameplay in the sidebar and adds descriptions under Manage buttons."],
+    ]],
+    effects: ["Choose which effects show during a match.", [
+      ["Hide Explosion Fire", "Hides the fire from grenade and rocket explosions."],
+      ["Hide Yolk Burst", "Hides the yolk burst when players crack."],
+      ["Hide Damage Splats", "Hides the yolk and splat effects when players take damage."],
+      ["Hide Bullet Splats", "Hides the marks from bullets hitting surfaces."],
+      ["Hide Shell Burst", "Hides the shell fragments when players crack."],
+      ["Hide Bullets", "Hides visible bullet projectiles."],
+      ["Disable All Particles", "Hides the effects on this page together. Smoke stays visible."],
+    ]],
+    gameplay: ["Controls and quality-of-life options for matches.", [
+      ["Legacy Sounds", "Use the older game sounds."],
+      ["Auto Fullscreen", "Enter fullscreen when starting a match."],
+      ["Tab Out Key", "Unlock the mouse during a match.", "key:Off"],
+      ["FOV (Black Bars)", "", "scale:1:1.8"],
+    ]],
+    fps: ["Raise your frame rate and set up the FPS and ping readout.", [
+      ["Uncap FPS", "Runs the game’s frames back to back while you’re spawned in.", "gear"],
+      ["Uncap Menu FPS", "Lifts the frame cap on menus and on the death screen. Reload to apply."],
+      ["Disable Anti-Aliasing", "Turns off edge smoothing. Reload to apply."],
+      ["Hide FPS", "Hides the FPS display."],
+      ["Hide Ping", "Hides the ping display."],
+      ["Show Frametime (ms)", "Shows milliseconds per frame instead of FPS."],
+      ["Show Session Time", "Shows how long you’ve been playing in this session."],
+      ["Hide Box Background", "Removes the backdrop behind the FPS and ping readout."],
+      ["Render Scale", "", "scale:0.25:4"],
+      ["FPS Check", "", "btn:Run Check"],
+    ]],
+  };
+  const MANAGE = [
+    ["Copy Settings Code", "Copy your MODS settings as a shareable code.", "copytext"],
+    ["Import Settings Code", "Paste a code to load MODS settings.", "dl"],
+    ["Presets", "Load a built-in or saved settings preset.", "list"],
+    ["Save Settings as Preset", "Save your current MODS settings under a name.", "save"],
+    ["Reset All Mod Settings", "Restore Better HUD’s settings defaults.", "update"],
+    ["Save Backup File", "Download settings, profiles and match history.", "dl"],
+    ["Load Backup File", "Restore data from a Better HUD backup.", "ul"],
+    ["Copy Support Info", "Copy diagnostics for a bug report.", "copytext"],
+    ["Welcome Guide", "Open the Better HUD setup guide.", "list"],
+    ["Remove All Mod Data", "Clear stored Better HUD data.", "trash"],
+  ];
 
-  const card = ([k, tip, kw, fl = ""], sec) => {
-    const s = esc([k, tip, kw, sec].join(" ").toLowerCase());
-    const head = `data-k="${esc(k)}" data-s="${s}"><b>${esc(k)}</b>`;
-    if (fl.startsWith("btn:")) return `<div class="mi" ${head}<span class="mbtn">${esc(fl.slice(4))}</span></div>`;
-    if (fl === "sld") {
-      return `<div class="mi sld" ${head}<span class="num">1.00</span><div class="sl" style="--p:.2"><span class="sl-min">0.25</span>` +
-        '<span class="sl-track"><i class="sl-fill"></i><i class="sl-knob"></i></span><span class="sl-max">4</span></div></div>';
+  const card = ([name, description, type = ""]) => {
+    const head = `data-k="${esc(name)}"><b>${esc(name)}</b>`;
+    if (type.startsWith("btn:")) return `<div class="mi" ${head}<span class="mbtn">${esc(type.slice(4))}</span></div>`;
+    if (type.startsWith("key:")) return `<div class="mi" ${head}<small>${esc(description)}</small><span class="mbtn">${esc(type.slice(4))}</span></div>`;
+    if (type.startsWith("scale:")) {
+      const [, min, max] = type.split(":").map(Number);
+      return `<div class="mi sld" ${head}<span class="num">1.00</span><div class="sl" style="--p:${(1 - min) / (max - min)}"><span class="sl-min">${min}</span>` +
+        `<span class="sl-track"><i class="sl-fill"></i><i class="sl-knob"></i></span><span class="sl-max">${max}</span></div></div>`;
     }
-    const ctl = fl === "gear" ? `<span class="mi-ctl"><i class="gearb">${ico("gear")}</i><i class="tg"></i></span>` : '<i class="tg"></i>';
-    return `<div class="mi${fl === "on" ? " on" : ""}" ${head}<small>${esc(tip)}</small>${ctl}</div>`;
+    const toggle = '<i class="tg"></i>';
+    const control = type === "gear" ? `<span class="mi-ctl"><i class="gearb">${ico("gear")}</i>${toggle}</span>` : toggle;
+    return `<div class="mi" ${head}<small>${esc(description)}</small>${control}</div>`;
   };
 
+  function settingsHTML(active, shown) {
+    const sidebar = SECTIONS.map(([id, name]) =>
+      `<span class="chip${id === active ? " on" : ""}" data-p="${id}"${ADVANCED_PAGES.includes(id) ? " hidden" : ""}>${ico(id)}${esc(name)}</span>`).join("");
+    const pages = SECTIONS.filter(([id]) => shown.includes(id)).map(([id, name]) => {
+      const [description, items] = PAGES[id] || ["Import, export and back up your mod data.", []];
+      const grid = id === "manage"
+        ? MANAGE.map(([title, tip, icon]) => `<div class="manage-tile">${ico(icon)}<b>${esc(title)}</b><small>${esc(tip)}</small></div>`).join("")
+        : items.map(card).join("");
+      return `<div class="pg" data-p="${id}"${id === active ? "" : " hidden"}><div class="sec-h"><b>${esc(name)}</b><small>${esc(description)}</small></div><div class="grid">${grid}</div></div>`;
+    }).join("");
+    return `<div class="gw modw"><i class="gw-x"></i><p class="gw-title">Settings</p>${tabsHTML("mods")}<div class="mods">` +
+      `<div class="sb"><div class="sb-search">${ico("search")}<span class="q" data-ph="Search settings…"></span></div>${sidebar}</div>` +
+      `<div class="mods-main">${pages}</div></div>${footHTML}</div>`;
+  }
+
   const TOUR = {
-    name: "MODS tab",
-    hold: 3000,
-    rest: [560, 600],
-    html() {
-      const chips = CHIPS.map(([p, t], i) => `<span class="chip${i ? "" : " on"}" data-p="${p}">${ico(p)}${esc(t)}</span>`).join("");
-      const pages = PAGES.map(([p, t, sub, items], i) =>
-        `<div class="pg" data-p="${p}"${i ? " hidden" : ""}><div class="sec-h"><b>${esc(t)}</b><small>${esc(sub)}</small></div>` +
-        `<div class="grid">${items.map(it => card(it, t)).join("")}</div></div>`).join("");
-      return `<div class="gw"><i class="gw-x"></i><p class="gw-title">Settings</p>${tabsHTML("mods")}<div class="mods">` +
-        `<div class="sb"><div class="sb-search">${ico("search")}<span class="q" data-ph="Search settings…"></span><i class="caret"></i></div>${chips}</div>` +
-        `<div class="mods-main">${pages}</div></div>${footHTML}</div>`;
-    },
+    name: "Advanced Settings",
+    hold: 2800,
+    rest: [540, 570],
+    html: () => settingsHTML("hud", ["hud", "menus", "effects", "gameplay", "manage"]),
     async run(c) {
-      let page = "hud";
-      const cardEl = k => c.$(`.mi[data-k="${k}"]`);
-      const show = p => {
-        page = p;
-        c.$$(".pg").forEach(g => (g.hidden = g.dataset.p !== p));
-        c.$$(".chip").forEach(ch => ch.classList.toggle("on", ch.dataset.p === p));
-      };
-      const filter = q => { // every word must be in the card's name, tip, keywords or section, like the mod's search
-        const main = c.$(".mods-main");
-        const words = q.toLowerCase().split(/\s+/).filter(Boolean);
-        c.$$(".chip").forEach(ch => ch.classList.remove("dis"));
-        if (!words.length) {
-          main.classList.remove("searching");
-          c.$$(".mi").forEach(m => (m.hidden = false));
-          return show(page);
-        }
-        main.classList.add("searching");
-        c.$$(".chip").forEach(ch => ch.classList.remove("on"));
-        CHIPS.forEach(([p]) => {
-          const g = c.$(`.pg[data-p="${p}"]`);
-          let hits = 0;
-          if (g) g.querySelectorAll(".mi").forEach(m => { const ok = words.every(w => m.dataset.s.includes(w)); m.hidden = !ok; hits += ok; });
-          if (g) g.hidden = !hits;
-          if (!hits) c.$(`.chip[data-p="${p}"]`).classList.add("dis");
-        });
-      };
-      const flip = k => {
-        const m = cardEl(k);
-        return c.click(m.querySelector(".tg"), { then: () => m.classList.add("on"), after: 300 });
-      };
+      const tab = id => c.$(`.chip[data-p="${id}"]`);
+      const open = id => c.click(tab(id), {
+        then: () => {
+          c.$$(".pg").forEach(page => (page.hidden = page.dataset.p !== id));
+          c.$$(".chip").forEach(chip => chip.classList.toggle("on", chip.dataset.p === id));
+        },
+      });
 
-      await c.wait(700);
-      c.cap("HUD", "Hide the parts of the HUD you don't need, like the kill feed.");
-      await c.wait(500);
-      await flip("Hide Kill Feed");
+      await c.wait(650);
+      c.cap("Menus", "Open Menus in the MODS sidebar.");
+      await open("menus");
+      await c.wait(450);
+      const setting = c.$('.mi[data-k="Advanced Settings"]');
+      await c.click(setting.querySelector(".tg"), {
+        then: () => {
+          setting.classList.add("on");
+          c.$(".mods").classList.add("advanced");
+          ADVANCED_PAGES.forEach(id => (tab(id).hidden = false));
+          c.cap("Advanced Settings", "Effects and Gameplay now appear in the sidebar.");
+        },
+      });
+      await c.wait(1300);
+
+      c.cap("Effects", "Find the particle and visual effect controls.");
+      await open("effects");
+      await c.wait(1450);
+      c.cap("Gameplay", "Find controls such as Tab Out Key and FOV (Black Bars).");
+      await open("gameplay");
+      await c.wait(1450);
+      c.cap("Manage", "With Advanced Settings on, each Manage button shows its description.");
+      await open("manage");
       await c.wait(900);
-
-      c.cap("Chat", "Turn on Chat Timestamps: pause, and every message shows when it arrived.");
-      await c.click(c.$('.chip[data-p="chat"]'), { then: () => show("chat") });
-      await c.wait(500);
-      await flip("Chat Timestamps");
-      await c.wait(900);
-
-      c.cap("FPS & Ping", "Smart Auto Detail is already on. Render Scale trades a little sharpness for more FPS.");
-      await c.click(c.$('.chip[data-p="fps"]'), { then: () => show("fps") });
-      await c.wait(400);
-      await c.move(cardEl("Smart Auto Detail").querySelector(".tg"));
-      await c.wait(900);
-      const rs = cardEl("Render Scale");
-      await c.drag(rs.querySelector(".sl"), 1.5, { from: 1, min: 0.25, max: 4, num: rs.querySelector(".num"), fmt: v => (Math.round(v * 20) / 20).toFixed(2), dur: 1000 });
-      await c.wait(800);
-
-      c.cap("Search", "Can't find a setting? Type what it does, and every match shows up.");
-      const sb = c.$(".sb-search");
-      await c.click(sb, { then: () => sb.classList.add("focus") });
-      await c.type(sb, "kill", { speed: 160, each: filter });
-      await c.wait(400);
-      await c.move([96, 540]);
-      await c.wait(1200);
     },
   };
 
@@ -549,7 +543,7 @@
         `<div class="pal" hidden>${PAL.map(h => `<i data-c="${h}" style="background:${h}"></i>`).join("")}</div></div>` +
         '<div class="xr on" data-k="Outline"><b>Outline</b><i class="tg"></i></div>' +
         `${xr("Length", 0, 3, 0.75)}${xr("Width", 0.05, 2, 0.3)}${xr("Opacity", 0, 1, 1)}</div></div></div></div>` +
-        dlg("imp", "Import Crosshair", "Paste a crosshair code. It starts with X- or SSB-. A crosshair code from Valorant works too (it starts with 0;).", "X-…", "Next", { code: true }) +
+        dlg("imp", "Import Crosshair", "Paste a crosshair code. It starts with X- or SSB-. Valorant codes (0;) and CS2 codes (CSGO-…) work too.", "X-…", "Next", { code: true }) +
         dlg("name", "Name Profile", "Give this crosshair profile a name.", "Profile name", "Save", { value: "Valorant_482" });
     },
     async run(c) {
@@ -634,97 +628,183 @@
     },
   };
 
-  /* ───────── 3. Chat: mentions, timestamps, crosshair codes ───────── */
-  const cm = (name, red, text, ts) => `<div class="cm"><span class="ts" hidden>${ts}</span><span class="cn${red ? " red" : ""}">${name}</span>: ${text}</div>`;
-  const PLAYERS = ["EggPro64", "BirdNoob1", "ShellShock99", "MasterChick79", "SunnySide7", "HardBoiled", "PoachedPro"];
+  /* ───────── 3. In-game chat ───────── */
+  const CHAT_PLAYER = "YolkLord2";
+  const CHAT_PLAYERS = ["EggPro64", "HardBoiled", "MapleEgg", "SunnySide7"];
   const CHAT_XH = { c: "#00e5ff", L: 31.2, W: 5.4, G: 8, ol: true };
+  const CHAT_CODES = {
+    crosshair: "X-Sc19fjSl3cSw19",
+    friend: "ABC-123-DEF",
+    link: "https://example.com/guide",
+    join: "cask-zips-vent",
+  };
+
+  const message = (name, time, text, kind) => {
+    const code = kind ? ` <span class="chat-code" data-code="${kind}">${esc(CHAT_CODES[kind])}</span>` : "";
+    return `<div class="cm"><span class="ts">${time}</span><b class="cn">${esc(name)}:</b> ${esc(text)}${code}</div>`;
+  };
 
   const CHAT = {
     name: "chat",
-    hold: 2600,
-    rest: [520, 300],
+    hold: 1900,
+    rest: [505, 370],
     html() {
-      return `<div class="gscene">${WORLD}<div class="chat"><div class="chat-log">` +
-        cm("SunnySide7", true, "gg last round", "19:38") + cm("EggPro64", false, "they're camping the tower again", "19:39") + cm("HardBoiled", true, "lol", "19:40") +
-        '</div><div class="sugg" hidden></div><div class="chat-in" hidden><span class="q"></span><i class="caret"></i></div></div></div>' +
-        `<div class="xtip" hidden><div class="xtip-prev"><svg viewBox="-48 -48 96 96" aria-hidden="true">${xhSVG(CHAT_XH)}</svg></div><p>Click to save it as a profile</p></div>` +
-        dlg("save", "Save Crosshair", "Save the crosshair from chat as a profile. You can pick it in the Crosshair tab afterwards.", "Profile name", "Save", { value: "Chat_1" });
+      return `<div class="gscene chat-scene">${WORLD}<div class="chat"><div class="chat-log">` +
+        message("SunnySide7", "19:38", "gg last round") + message("EggPro64", "19:39", "nice shot") +
+        '</div><div class="sugg" hidden></div><div class="chat-in"><span class="q" data-ph="Press ENTER to chat"></span><i class="caret"></i></div></div>' +
+        '<div class="chat-joining" hidden>Joining Game</div></div>' +
+        `<div class="xtip" hidden>${thumb(CHAT_XH)}</div>` +
+        dlg("save", "Save Crosshair", "Save the crosshair from chat as a profile. You can pick it in the Crosshair tab afterwards.", "Profile name", "Save", { value: "Chat_1" }) +
+        dlg("friend", "Add Friend", `Send a friend request to ${CHAT_CODES.friend}?`, "", "Send") +
+        dlg("link", "Open Link", `Open this link from chat in a new tab?\n\n${CHAT_CODES.link}\n\nOnly open links from people you trust.`, "", "Open") +
+        dlg("join", "Join Game", `Leave this match and join ${CHAT_CODES.join}?`, "", "Join", { cancel: "Stay" });
     },
     async run(c) {
+      const scene = c.$(".gscene");
       const log = c.$(".chat-log");
-      const chat = c.$(".chat");
-      const inp = c.$(".chat-in");
-      const q = inp.querySelector(".q");
-      const sugg = c.$(".sugg");
-      const KEY = [520, 412];
-      const say = html => log.insertAdjacentHTML("beforeend", html);
-      const list = pre => {
-        const m = PLAYERS.filter(n => n.toLowerCase().startsWith(pre));
-        sugg.innerHTML = m.map((n, i) => `<div class="sg${i ? "" : " on"}">${n}</div>`).join("");
-        sugg.hidden = !m.length;
+      const input = c.$(".chat-in");
+      const q = input.querySelector(".q");
+      const suggestions = c.$(".sugg");
+      const keyAt = [455, 425];
+      const say = (...line) => {
+        log.insertAdjacentHTML("beforeend", message(...line));
+        log.scrollTop = log.scrollHeight;
+      };
+      const suggest = prefix => {
+        const names = CHAT_PLAYERS.filter(name => name.toLowerCase().startsWith(prefix));
+        suggestions.innerHTML = names.map((name, i) => `<div class="sg${i === 0 ? " on" : ""}">${esc(name)}</div>`).join("");
+        suggestions.hidden = names.length === 0;
+      };
+      const code = kind => c.$(`.chat-code[data-code="${kind}"]`);
+      const confirm = async (kind, dialogId = kind) => {
+        const dialog = c.$(`[data-dlg="${dialogId}"]`);
+        await c.click(code(kind), { then: () => {
+          c.$(".xtip").hidden = true;
+          dialog.hidden = false;
+        } });
+        await c.wait(1100);
+        await c.click(dialog.querySelector(".ok"), { then: () => (dialog.hidden = true) });
       };
 
+      await c.wait(850);
+      say("MapleEgg", "19:40", `@${CHAT_PLAYER} nice shot`);
       c.step(0);
-      await c.wait(1100);
-      say(cm("MasterChick79", true, "YolkLord2 how are you hitting those shots", "19:41"));
-      if (!c.instant) {
-        chat.insertAdjacentHTML("beforeend", `<div class="pingfx">${ico("speaker")}Ping!</div>`);
-        const fx = chat.querySelector(".pingfx");
-        setTimeout(() => fx.remove(), 1700);
-      }
-      await c.wait(2000);
+      // The active step represents the local chime. The game does not add a notification to the chat.
+      await c.wait(950);
+      await c.key("Enter", keyAt);
+      input.classList.add("focus");
+      await c.type(q, "@", { speed: 125 });
+      suggest("");
+      await c.wait(650);
+      await c.type(q, "m", { speed: 125 });
+      suggest("m");
+      await c.wait(550);
+      await c.key("Tab", keyAt);
+      q.textContent = "@MapleEgg ";
+      suggestions.hidden = true;
+      await c.type(q, "gg", { speed: 90 });
+      await c.key("Enter", keyAt);
+      say(CHAT_PLAYER, "19:41", "@MapleEgg gg");
+      q.textContent = "";
+      input.classList.remove("focus");
 
       c.step(1);
-      await c.key("Enter", KEY);
-      inp.hidden = false;
-      inp.classList.add("focus");
-      await c.wait(500);
-      await c.type(q, "@", { speed: 220 });
-      list("");
-      await c.wait(900);
-      await c.type(q, "m", { speed: 220 });
-      list("m");
+      say("MapleEgg", "19:41", "try this", "crosshair");
       await c.wait(800);
-      await c.key("Tab", KEY);
-      q.textContent = "@MasterChick79 ";
-      sugg.hidden = true;
-      await c.wait(300);
-      await c.type(q, "try my crosshair", { speed: 70, jitter: 50 });
-      await c.wait(400);
-      await c.key("Enter", KEY);
-      say(cm("YolkLord2", false, "@MasterChick79 try my crosshair", "19:41"));
-      q.textContent = "";
-      inp.classList.remove("focus");
-      inp.hidden = true;
-      await c.wait(1400);
-      say(cm("EggPro64", false, 'here\'s mine <span class="xcode">X-Sc19fjSl3cSw19</span>', "19:42"));
-      await c.wait(1600);
+      await c.key("Esc", keyAt);
+      scene.classList.add("paused");
+      log.scrollTop = log.scrollHeight;
+      await c.wait(450);
+      const crosshair = code("crosshair");
+      await c.move(crosshair);
+      const tip = c.$(".xtip");
+      const [x, y] = c.pos(crosshair, 0.5, 0);
+      tip.style.left = clamp(x - 56, 4, c.w - 116) + "px";
+      tip.style.top = (y < 124 ? y + 28 : y - 120) + "px";
+      tip.hidden = false;
+      await c.wait(1000);
+      await confirm("crosshair", "save");
+      c.toast('Saved the crosshair as "Chat_1". Pick it in Settings ▸ CROSSHAIR.', { ok: true });
+      await c.wait(1250);
 
       c.step(2);
-      await c.key("Esc", KEY);
-      c.$(".gscene").classList.add("paused");
-      c.$$(".cm .ts").forEach(t => (t.hidden = false));
-      await c.wait(1900);
+      say("MapleEgg", "19:42", "add me", "friend");
+      await c.wait(800);
+      await confirm("friend");
+      c.toast("Request sent!", { ok: true });
+      await c.wait(1100);
 
       c.step(3);
-      const code = c.$(".xcode");
-      const tip = c.$(".xtip");
-      await c.move(code);
-      code.classList.add("hover");
-      const [x, y] = c.pos(code, 0.5, 0);
-      tip.style.left = x - 75 + "px";
-      tip.style.top = y - 136 + "px";
-      tip.hidden = false;
-      await c.wait(1600);
-      const sv = c.$('[data-dlg="save"]');
-      await c.click(code, { then: () => { tip.hidden = true; code.classList.remove("hover"); sv.hidden = false; } });
-      await c.wait(1100);
-      await c.click(sv.querySelector(".gbtn.ok"), {
-        then: () => { sv.hidden = true; c.toast('Saved the crosshair as "Chat_1". Pick it in Settings ▸ CROSSHAIR.', { ok: true }); },
-      });
-      await c.move([540, 250]);
+      await c.key("Enter", keyAt);
+      input.classList.add("focus");
+      await c.type(q, CHAT_CODES.link, { speed: 45, jitter: 15 });
+      await c.key("Enter", keyAt);
+      say(CHAT_PLAYER, "19:42", "", "link");
+      q.textContent = "";
+      input.classList.remove("focus");
+      await c.wait(600);
+      await confirm("link");
+      await c.wait(700);
+
+      c.step(4);
+      say("MapleEgg", "19:42", "join this game", "join");
+      await c.wait(800);
+      if (c.instant) {
+        c.toastsOut();
+        return;
+      }
+      await confirm("join");
+      const joining = c.$(".chat-joining");
+      joining.hidden = false;
+      await c.wait(1050);
+      joining.hidden = true;
     },
   };
+
+  function setupPingPreview() {
+    const button = document.querySelector(".ping-preview");
+    const Audio = window.AudioContext || window.webkitAudioContext;
+    if (!button || !Audio) return;
+    button.hidden = false;
+    button.innerHTML = ico("speaker") + "<span>Hear ping</span>";
+
+    let audio;
+    let chime;
+    button.addEventListener("click", async () => {
+      button.disabled = true;
+      try {
+        audio ??= new Audio();
+        await audio.resume();
+        if (!chime) {
+          // The released mod's two-note mention sound at its default ping volume.
+          const rate = audio.sampleRate;
+          chime = audio.createBuffer(1, Math.round(rate * 0.42), rate);
+          const samples = chime.getChannelData(0);
+          const fade = Math.round(rate * 0.03);
+          for (const [start, hz] of [[0, 1046.5], [0.085, 1568]]) {
+            for (let i = Math.ceil(start * rate); i < samples.length; i++) {
+              const time = i / rate - start;
+              const phase = time * 2 * Math.PI * hz;
+              const envelope = Math.min(1, time / 0.004) * Math.exp(-11 * time);
+              samples[i] += (Math.sin(phase) + 0.25 * Math.sin(2 * phase)) * envelope * 0.24;
+            }
+          }
+          for (let i = 0; i < fade; i++) samples[samples.length - 1 - i] *= i / fade;
+        }
+        const source = audio.createBufferSource();
+        source.buffer = chime;
+        source.connect(audio.destination);
+        source.onended = () => {
+          source.disconnect();
+          button.disabled = false;
+        };
+        source.start();
+      } catch {
+        button.disabled = false;
+      }
+    });
+  }
+  setupPingPreview();
 
   /* ───────── 4. Match History and Progress ───────── */
   // [name, map · mode · server, played, length, K, D, other players (search only)]
@@ -928,152 +1008,89 @@
     },
   };
 
-  /* ───────── 6. FPS: Smart Auto Detail and FPS Check ───────── */
+  /* ───────── 6. FPS Check and Render Scale ───────── */
   const FC_DLG =
     '<div class="dlg-ov" data-dlg="fc" hidden><div class="dlg fc"><p class="dlg-t">FPS Check</p><p class="dlg-p">Found one thing holding your FPS back.</p><div class="fc-body">' +
-    '<p class="fc-sub">Worth fixing</p><div class="fc-item"><b>Your faster graphics card isn\'t being used</b>The game runs on Intel UHD Graphics 620, but this PC also has an NVIDIA graphics card. ' +
-    "In Windows Settings ▸ System ▸ Display ▸ Graphics, set your browser to High performance, then restart the browser.</div>" +
-    '<p class="fc-sub">Might help</p><div class="fc-item"><b>Raise Render Scale</b>It\'s above, in FPS &amp; Ping. At 1.5 the game draws two-thirds of the width and height: a softer picture, but far fewer pixels to draw.</div>' +
-    '<div class="fc-item act"><div><b>Turn on Disable Anti-Aliasing</b>It\'s above, in FPS &amp; Ping. Edges look a little more jagged, but weaker graphics can gain a lot of FPS. Press F5 after turning it on.</div>' +
-    '<span class="gbtn blue fc-act">Turn it on</span></div>' +
+    '<p class="fc-sub">Worth fixing</p><div class="fc-item"><b>Your faster graphics card isn\'t being used</b>The game runs on Intel UHD Graphics 620, but this PC also has an NVIDIA graphics card.</div>' +
+    '<p class="fc-sub">Might help</p><div class="fc-item"><b>Raise Render Scale</b>At 1.5 the game draws two-thirds of the width and height.</div>' +
     '<p class="fc-sub">Details</p><dl class="fc-facts"><dt>Graphics</dt><dd>Intel UHD Graphics 620</dd><dt>Frame rate in the menu</dt><dd>36 FPS</dd>' +
-    "<dt>Last match</dt><dd>41 FPS on average, 28 at the lowest</dd><dt>Smart Auto Detail</dt><dd>On, at 85% now</dd><dt>Anti-aliasing</dt><dd>On</dd><dt>Power</dt><dd>Plugged in</dd></dl>" +
-    '</div><div class="dlg-foot"><span class="gbtn yolk">Copy</span><span class="gbtn blue">Close</span></div></div></div>';
-  const fy = v => r2(96 - (clamp(v, 0, 80) / 80) * 88 - 4); // the graph's 0-80 FPS scale
+    '<dt>Last match</dt><dd>41 FPS average</dd><dt>Render Scale</dt><dd>1</dd><dt>Anti-aliasing</dt><dd>On</dd></dl></div>' +
+    '<div class="dlg-foot"><span class="gbtn yolk">Copy</span><span class="gbtn blue fc-close">Close</span></div></div></div>';
 
   const FPS = {
-    name: "Smart Auto Detail",
-    hold: 4200,
-    rest: [600, 300],
-    html() {
-      return `<div class="gscene">${WORLD}<div class="ro box"><h5>FPS</h5><p class="fpsv">60</p><h5>Ping</h5><p>38</p></div>` +
-        '<div class="banner" hidden>Cracked by MasterChick79</div>' +
-        '<div class="fpsg"><div class="fpsg-top"><b>Your FPS</b><span class="pill state">Smart Auto Detail: watching</span><span class="pill res">Resolution <b>100%</b></span></div>' +
-        `<svg viewBox="0 0 650 96" preserveAspectRatio="none" aria-hidden="true"><rect class="zone" x="0" y="${fy(40)}" width="650" height="${r2(96 - fy(40))}"/>` +
-        `<line class="l40" x1="0" x2="650" y1="${fy(40)}" y2="${fy(40)}"/><text class="l40t" x="6" y="${r2(fy(40) - 5)}">40 FPS</text>` +
-        '<path class="ar" d=""/><path class="ln" d=""/><g class="mks"></g></svg></div></div>' + FC_DLG;
-    },
+    name: "FPS Check",
+    hold: 2700,
+    rest: [640, 490],
+    html: () => settingsHTML("fps", ["fps"]) + FC_DLG,
     async run(c) {
-      const R = rng(7);
-      const N = 60;
-      const X = i => r2((i / (N - 1)) * 650);
-      const buf = Array.from({ length: N }, () => 57 + R() * 5);
-      const marks = [];
-      const ln = c.$(".fpsg .ln");
-      const ar = c.$(".fpsg .ar");
-      const mks = c.$(".fpsg .mks");
-      const fv = c.$(".fpsv");
-      const st = c.$(".pill.state");
-      const draw = () => {
-        const pts = buf.map((v, i) => `${X(i)},${fy(v)}`).join("L");
-        ln.setAttribute("d", "M" + pts);
-        ar.setAttribute("d", `M0,96L${pts}L650,96Z`);
-        mks.innerHTML = marks.filter(m => m.i >= 0)
-          .map(m => `<line class="mk" x1="${X(m.i)}" x2="${X(m.i)}" y1="4" y2="94"/><text class="mkt" x="${r2(X(m.i) + 5)}" y="14">${m.t}</text>`).join("");
-      };
-      const tick = async (lo, hi, n) => { // one sample every 200 ms, the graph scrolling left
-        for (let j = 0; j < n; j++) {
-          const v = lo + R() * (hi - lo);
-          buf.push(v);
-          buf.shift();
-          marks.forEach(m => m.i--);
-          fv.textContent = Math.round(v);
-          fv.classList.toggle("low", v < 40);
-          draw();
-          await c.wait(200);
-        }
-      };
-      const state = (cls, text) => { st.className = "pill state" + (cls ? " " + cls : ""); st.textContent = text; };
+      const check = c.$('.mi[data-k="FPS Check"] .mbtn');
+      const scale = c.$('.mi[data-k="Render Scale"]');
+      const dialog = c.$('[data-dlg="fc"]');
+      const page = c.$(".mods-main");
 
-      draw();
       c.step(0);
-      await tick(57, 62, 11);
+      await c.wait(850);
+      page.scrollTop = page.scrollHeight;
+      await c.wait(450);
+      await c.click(check, { then: () => (check.textContent = "Checking…") });
+      await c.wait(850);
+      check.textContent = "Run Check";
 
       c.step(1);
-      await tick(41, 47, 2);
-      state("warn", "Under 40 FPS: waiting for a safe moment");
-      await tick(28, 36, 15);
+      dialog.hidden = false;
+      await c.wait(2200);
+      await c.click(dialog.querySelector(".fc-close"), { then: () => (dialog.hidden = true) });
 
       c.step(2);
-      c.$(".banner").hidden = false;
-      state("wait", "You're cracked: a safe moment to change");
-      await tick(41, 46, 3);
-      marks.push({ i: N - 1, t: "85%" });
-      c.$(".pill.res b").textContent = "85%";
-      c.$(".gscene").classList.add("lowres");
-      c.toast("Smart Auto Detail lowered the resolution to 85% (FPS was 34).");
-      await tick(43, 48, 6);
-      c.$(".banner").hidden = true;
-      state("", "85% helps: keeping it");
-      await tick(50, 56, 13);
-
-      c.step(3);
-      c.toastsOut();
-      c.$(".gscene").classList.add("paused");
-      await c.wait(500);
-      const fc = c.$('[data-dlg="fc"]');
-      fc.hidden = false;
-      await c.wait(2600);
-      const body = fc.querySelector(".fc-body");
-      await c.move(body, { fx: 0.62, fy: 0.55 });
-      const end = body.scrollHeight - body.clientHeight;
-      for (let i = 1; end > 0 && i <= 20; i++) { // scroll down to the details, like a mouse wheel
-        body.scrollTop = Math.round(end * easeIO(i / 20));
-        await c.wait(40);
-      }
-      body.classList.add("end");
-      await c.wait(1300);
-      await c.move(c.$(".fc-act"));
-      await c.wait(1400);
+      await c.drag(scale.querySelector(".sl"), 1.5, {
+        from: 1, min: 0.25, max: 4, num: scale.querySelector(".num"),
+        fmt: v => (Math.round(v * 20) / 20).toFixed(2),
+      });
+      await c.wait(700);
     },
   };
 
-  /* ───────── 7. Server Picker on the home screen ───────── */
-  const REG = [["Singapore", 214], ["US West", 92], ["Sydney", 236], ["US Central", 61], ["US East", 38], ["Germany", 121], ["Chile", 158]];
-  const CLOUDS = [[30, 96, 54], [120, 74, 62], [230, 92, 50], [330, 70, 66], [440, 94, 52], [540, 72, 60], [650, 92, 56]]
-    .map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}"/>`).join("");
+  /* ───────── 7. Server Picker beside Game Mode ───────── */
+  const REGIONS = [["Singapore", 214], ["US West", 92], ["Sydney", 236], ["US Central", 61], ["US East", 38], ["Germany", 121], ["Chile", 158]];
+  const START_REGION = "Germany";
 
   const SERVERS = {
     name: "Server Picker",
-    hold: 2400,
-    rest: [520, 150],
+    hold: 2800,
+    rest: [500, 245],
     html() {
-      return `<div class="home"><svg class="clouds-mini" viewBox="0 0 700 120" preserveAspectRatio="none" aria-hidden="true"><g fill="#fff">${CLOUDS}<rect y="92" width="700" height="28"/></g></svg>` +
-        '<div class="home-btns"><div class="gm"><b>Game Mode</b><span>Teams</span></div><div class="gm srv"><b>Server</b><span class="cur">Germany</span>' +
-        `<div class="gm-list" hidden>${REG.map(([n]) => `<div class="gm-opt${n === "Germany" ? " sel" : ""}"><span class="ck">✓</span>${n}<span class="ping">-</span></div>`).join("")}</div>` +
-        "</div></div></div>";
+      return '<div class="home"><div class="home-btns"><span class="gbtn blue home-play">Play with Friends!</span>' +
+        `<span class="gbtn home-play">${ico("play")}Play</span><div class="gm"><b>Game Mode</b><span>Teams</span></div>` +
+        `<div class="gm srv"><b>Server</b><span class="cur">${START_REGION}</span><ul class="gm-list" hidden>` +
+        REGIONS.map(([region]) => `<li class="gm-opt${region === START_REGION ? " sel" : ""}" data-region="${esc(region)}"><span class="ck">✓</span>${esc(region)}<span class="ping">-</span></li>`).join("") +
+        '</ul></div></div></div>';
     },
     async run(c) {
-      const srv = c.$(".gm.srv");
+      const server = c.$(".gm.srv");
       const list = c.$(".gm-list");
-      const opts = c.$$(".gm-opt");
-      const R = rng(3);
-      const setPing = (o, ms) => {
-        const p = o.querySelector(".ping");
-        p.textContent = ms + "ms";
-        p.className = "ping " + (ms < 80 ? "g" : ms < 150 ? "y" : "r");
-      };
-      const jitter = () => opts.forEach((o, i) => setPing(o, REG[i][1] + Math.round((R() - 0.5) * 6)));
+      const options = c.$$(".gm-opt");
 
       c.step(0);
-      await c.wait(800);
-      await c.click(srv, { then: () => { srv.classList.add("open"); list.hidden = false; } });
-      await c.move([c.w * 0.85, c.h * 0.42]);
-      for (const i of [4, 3, 1, 5, 6, 0, 2]) { // the nearest regions answer first
-        setPing(opts[i], REG[i][1]);
+      await c.wait(650);
+      await c.click(server, { then: () => {
+        server.classList.add("open");
+        list.hidden = false;
+      } });
+      for (const i of [4, 3, 1, 5, 6, 0, 2]) {
+        const ping = options[i].querySelector(".ping");
+        const ms = REGIONS[i][1];
+        ping.textContent = ms + "ms";
+        ping.classList.add(ms < 80 ? "g" : ms < 150 ? "y" : "r");
         await c.wait(170);
       }
-      await c.wait(600);
+      await c.wait(1000);
 
       c.step(1);
-      opts[5].classList.remove("sel");
-      opts[4].classList.add("sel", "best");
-      c.toast("Switched to US East (38 ms), the region with the lowest ping.");
-      for (let k = 0; k < 3; k++) { await c.wait(500); jitter(); }
-      srv.classList.remove("open");
-      list.hidden = true;
-      srv.querySelector(".cur").textContent = "US East";
-      await c.wait(900);
+      const [best, ms] = REGIONS.reduce((fastest, region) => (region[1] < fastest[1] ? region : fastest));
+      server.querySelector(".cur").textContent = best;
+      options.forEach(option => option.classList.toggle("sel", option.dataset.region === best));
+      c.toast(`Switched to ${best} (${ms} ms), the region with the lowest ping.`);
+      await c.move([180, 245]);
     },
   };
 
