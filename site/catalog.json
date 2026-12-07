@@ -5,7 +5,7 @@
     "file": "Shell-Shockers-Better-Hud.user.js",
     "group": "Core",
     "name": "Shell Shockers Better UI",
-    "version": "6.9.9",
+    "version": "6.9.10",
     "description": "Customize Shell Shockers with a crosshair editor, chat tools, HUD controls, live stats and match history, all in the game’s interface.",
     "downloadURL": "https://raw.githubusercontent.com/Virojet/Shell-Shockers-Better-Hud-Mod/main/Shell-Shockers-Better-Hud.user.js",
     "updateURL": "https://raw.githubusercontent.com/Virojet/Shell-Shockers-Better-Hud-Mod/main/Shell-Shockers-Better-Hud.meta.js",
@@ -88,7 +88,7 @@
     "file": "Shell-Shockers-Stats-Mod.user.js",
     "group": "Core",
     "name": "Shell Shockers Stats Mod",
-    "version": "2.0.8",
+    "version": "2.0.9",
     "description": "Track your kills, deaths and KDR in Shell Shockers, then review saved scoreboards or share them as images.",
     "downloadURL": "https://raw.githubusercontent.com/Virojet/Shell-Shockers-Stats-Mod/main/Shell-Shockers-Stats-Mod.user.js",
     "updateURL": "https://raw.githubusercontent.com/Virojet/Shell-Shockers-Stats-Mod/main/Shell-Shockers-Stats-Mod.user.js",
@@ -115,7 +115,7 @@
     "settings": "Use the round Match History button on the home screen, or set its shortcut in Settings > Keybindings.",
     "note": "Better HUD already includes Match History. Stats Mod steps aside while Better HUD is active.",
     "mark": "chart",
-    "verified_on": "2026-12-03"
+    "verified_on": "2026-12-07"
   },
   {
     "slug": "valorant-sensitivity",
@@ -123,7 +123,7 @@
     "file": "Shell-Shockers-Valorant-Sensitivity.user.js",
     "group": "Controls",
     "name": "Shell Shockers Valorant Sensitivity",
-    "version": "1.0.3",
+    "version": "1.0.4",
     "description": "Use your Valorant mouse sensitivity in Shell Shockers for hip fire, aiming down sights and scoped aiming.",
     "downloadURL": "https://raw.githubusercontent.com/Virojet/Shell-Shockers-Valorant-Sensitivity/main/Shell-Shockers-Valorant-Sensitivity.user.js",
     "updateURL": "https://raw.githubusercontent.com/Virojet/Shell-Shockers-Valorant-Sensitivity/main/Shell-Shockers-Valorant-Sensitivity.user.js",
@@ -150,7 +150,7 @@
     "settings": "Open Settings > the keyboard tab. Valorant Sensitivity appears under Mouse Speed. Set the values and press Confirm.",
     "note": "Keep your mouse at the same DPI as in Valorant. Conversion behavior is documented by the project.",
     "mark": "sliders",
-    "verified_on": "2026-12-01"
+    "verified_on": "2026-12-07"
   },
   {
     "slug": "crosshair-mod",
@@ -193,7 +193,7 @@
     "file": "Shell-Shockers-Gun-Sounds.user.js",
     "group": "Audio",
     "name": "Shell Shockers Gun Sounds",
-    "version": "1.6.8",
+    "version": "1.6.9",
     "description": "Set the sounds of primary guns, pistols, reloads, melee swings and empty clicks using built-in clips or your own audio.",
     "downloadURL": "https://raw.githubusercontent.com/Virojet/Shell-Shockers-Gun-Sounds/main/Shell-Shockers-Gun-Sounds.user.js",
     "updateURL": "https://raw.githubusercontent.com/Virojet/Shell-Shockers-Gun-Sounds/main/Shell-Shockers-Gun-Sounds.user.js",
@@ -220,7 +220,7 @@
     "settings": "Open Settings > the speaker tab > Gun Sounds, under Language and Kill Sounds. Expand the Gun Sounds heading, choose your sounds, then press Confirm.",
     "note": "No audio plays on this website. The mod's own volume works alongside the game's Sound Effects volume.",
     "mark": "wave",
-    "verified_on": "2026-12-03"
+    "verified_on": "2026-12-07"
   },
   {
     "slug": "valorant-kill-sounds",
