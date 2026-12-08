@@ -10,6 +10,7 @@
   const BH = (window.BH = { demos: [], version: root.dataset.betterHudVersion });
   const reduce = matchMedia("(prefers-reduced-motion: reduce)");
   const ABORT = Symbol("abort");
+  const REVEAL_REVISIT_SPEED = 3;
   const VER = BH.version;
 
   const esc = s => String(s).replace(/[&<>"]/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[ch]);
@@ -25,6 +26,7 @@
 
   /* ───────── Icons (the MODS sidebar's own, 13a-settings-pages) ───────── */
   const I = {
+    history: "<path d='M3 10a9 9 0 1 1 2 8M3 5v5h5M12 7v5l3 2'/>",
     hud: "<path d='M4 9V6a2 2 0 0 1 2-2h3M15 4h3a2 2 0 0 1 2 2v3M20 15v3a2 2 0 0 1-2 2h-3M9 20H6a2 2 0 0 1-2-2v-3'/><path d='M9 12h6'/>",
     chat: "<path d='M21 11.5a8.4 8.4 0 0 1-12.2 7.5L3 21l2-5.8A8.4 8.4 0 1 1 21 11.5z'/>",
     fps: "<path d='M4.5 18a8.5 8.5 0 1 1 15 0'/><path d='M12 14.5l3.5-4.5'/><circle cx='12' cy='14.5' r='1.3'/>",
@@ -38,6 +40,10 @@
     ul: "<path d='M12 16V5M7 10l5-5 5 5M5 20h14'/>",
     trash: "<path d='M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3'/>",
     x: "<path d='M6 6l12 12M18 6L6 18'/>",
+    layers: "<path d='m12 3 9 5-9 5-9-5zm-9 9 9 5 9-5M3 16l9 5 9-5'/>",
+    archive: "<rect x='3' y='4' width='18' height='5' rx='1'/><path d='M5 9v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9M10 13h4'/>",
+    support: "<circle cx='12' cy='12' r='9'/><circle cx='12' cy='12' r='4'/><path d='M5.6 5.6l3.6 3.6m5.6 5.6 3.6 3.6m0-12.8-3.6 3.6m-5.6 5.6-3.6 3.6'/>",
+    compass: "<circle cx='12' cy='12' r='9'/><path d='m15.5 8.5-2.1 4.9-4.9 2.1 2.1-4.9z'/>",
     copytext: "<rect x='8' y='8' width='12' height='12' rx='2'/><path d='M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3'/><path d='M11 12h6M11 16h4'/>",
     image: "<rect x='3.5' y='5' width='17' height='14' rx='2'/><circle cx='9' cy='10' r='1.6'/><path d='M20.5 16l-5-5-8 8'/>",
     save: "<path d='M5 4h11l3 3v13H5z'/><path d='M8 4v5h7V4M8 20v-6h8v6'/>",
@@ -336,17 +342,17 @@
   /* ───────── Shared pieces of the game's UI ───────── */
   const symbol = (id, cls = "") => `<svg class="${cls}" aria-hidden="true"><use href="#${id}"/></svg>`;
   const tabsHTML = on =>
-    `<div class="gtabs"><span class="gtab kb">${symbol("settings-keyboard-mouse", "mode-icon")}</span>` +
-    `<span class="gtab">${symbol("settings-controller", "mode-icon")}</span>` +
-    `<span class="gtab">${symbol("settings-display-audio", "mode-icon")}</span>` +
+    `<div class="gtabs"><span class="gtab native">${symbol("settings-keyboard-mouse", "mode-icon")}</span>` +
+    `<span class="gtab native">${symbol("settings-controller", "mode-icon")}</span>` +
+    `<span class="gtab native remembered">${symbol("settings-display-audio", "mode-icon")}</span>` +
     `<span class="gtab${on === "mods" ? " on" : ""}">Mods</span><span class="gtab${on === "xh" ? " on" : ""}">Crosshair</span></div>`;
 
   const footHTML =
-    `<div class="gfoot">${symbol("egg", "gf-egg")}<span>Better HUD v${esc(VER)}</span>` +
+    `<div class="gfoot"><i class="gf-egg"></i><span>Better HUD v${esc(VER)}</span>` +
     `<span class="gf-ico"><span class="gf-st">Up to date</span><i>${ico("update")}</i>` +
     `<i>${symbol("discord-logo")}</i><i>${symbol("youtube-logo")}</i><i>${symbol("github-logo")}</i></span>` +
     '<span class="gf-by">Created by Virojet</span></div>' +
-    '<div class="gbtns"><span class="gbtn red">Cancel</span><span class="gbtn yolk">Reset to Defaults</span><span class="gbtn">Confirm</span></div>';
+    '<div class="gbtns"><span class="gbtn red">Cancel</span><span class="gbtn">Reset to Defaults</span><span class="gbtn blue">Confirm</span></div>';
 
   const dlg = (id, title, text, ph, ok, o = {}) => {
     const field = ph
@@ -388,11 +394,19 @@
       ["Hide Challenges", "Hides the Challenges list on the respawn screen."],
     ]],
     menus: ["Extras for the home screen, pause menu and inventory.", [
-      ["Server Picker", "Adds a server region picker with live ping readouts beside Game Mode."],
-      ["Auto-pick Best Server", "Switches to a region with a substantially lower ping."],
-      ["Pause-Menu Volume Slider", "Adds a volume slider under the pause menu’s weapon selection."],
-      ["Show Changed Tab", "Lists settings that differ from their defaults in the sidebar."],
+      ["Server Picker", "Adds a server region picker with live ping readouts to the home screen, beside Game Mode.", "", true],
+      ["Match History Button", "Shows a Match History button beside the Server selector on the home screen.", "", true],
+      ["Rejoin Button", "For 5 minutes after you leave a match, offers a Rejoin button on the home screen.", "", true],
+      ["Auto-pick Best Server", "Waits for the region pings and switches to a substantially faster server.", "", true],
+      ["Pause-Menu Volume Slider", "Adds an extra master volume slider directly under the pause weapon selection.", "", true],
+      ["Favorite Stars", "Adds a star button to each inventory item so you can favorite it."],
+      ["Only Show Favorites", "Filters the inventory to starred items."],
+      ["Favorites First", "Sorts starred items to the front of the inventory."],
+      ["Show Changed Tab", "Adds a Changed tab listing settings that differ from their defaults."],
       ["Advanced Settings", "Shows Effects and Gameplay in the sidebar and adds descriptions under Manage buttons."],
+      ["Disable Toasts", "Hides Better HUD’s short pop-up messages at the top of the screen."],
+      ["Quick Quit", "Leaves the match immediately when you click Quit in the pause menu."],
+      ["Quick Team Switch", "Switches teams directly from the pause menu."],
     ]],
     effects: ["Choose which effects show during a match.", [
       ["Hide Explosion Fire", "Hides the fire from grenade and rocket explosions."],
@@ -403,11 +417,18 @@
       ["Hide Bullets", "Hides visible bullet projectiles."],
       ["Disable All Particles", "Hides the effects on this page together. Smoke stays visible."],
     ]],
-    gameplay: ["Controls and quality-of-life options for matches.", [
-      ["Legacy Sounds", "Use the older game sounds."],
-      ["Auto Fullscreen", "Enter fullscreen when starting a match."],
-      ["Tab Out Key", "Unlock the mouse during a match.", "key:Off"],
+    gameplay: ["Classic skins and sounds, keys, field of view and fixes for bugs in the game.", [
+      ["Legacy Sounds", "Restores the classic weapon and game sound effects."],
+      ["Auto Fullscreen", "Goes fullscreen when you click into a match."],
+      ["Tab Out Key", "", "key:Tab"],
       ["FOV (Black Bars)", "", "scale:1:1.8"],
+      ["Resize Everything", "With FOV (Black Bars) above 1, fits the HUD and menus between the bars too."],
+      ["Game Fixes", "Workarounds for bugs in the game itself. The gear opens each fix.", "gear", true],
+      ["Chick'n Winner Fix", "Brings back the Chick'n Winner panel if it opens blank.", "fix", true],
+      ["Early Respawn Guard", "Keeps an early Play click from restarting the respawn countdown.", "fix", true],
+      ["Blank Egg Fix", "Ignores an extra Leave Game confirmation click and redraws a blank egg.", "fix", true],
+      ["Spectate Camera Fix", "Not available in Shell Shockers 1.1. The spectate camera is part of the game’s newer engine.", "unavailable-fix", true],
+      ["Chat While Dead", "Pressing Enter right after you die opens chat without pressing Esc first.", "fix", true],
     ]],
     fps: ["Raise your frame rate and set up the FPS and ping readout.", [
       ["Uncap FPS", "Runs the game’s frames back to back while you’re spawned in.", "gear"],
@@ -423,40 +444,49 @@
     ]],
   };
   const MANAGE = [
-    ["Copy Settings Code", "Copy your MODS settings as a shareable code.", "copytext"],
-    ["Import Settings Code", "Paste a code to load MODS settings.", "dl"],
-    ["Presets", "Load a built-in or saved settings preset.", "list"],
-    ["Save Settings as Preset", "Save your current MODS settings under a name.", "save"],
-    ["Reset All Mod Settings", "Restore Better HUD’s settings defaults.", "update"],
-    ["Save Backup File", "Download settings, profiles and match history.", "dl"],
+    ["Copy Settings Code", "Copy all your MODS settings as a short code you can share or keep as a backup.", "copytext"],
+    ["Import Settings Code", "Paste a settings code to load those MODS settings.", "dl"],
+    ["Presets", "Load a ready set of settings (Performance, Clean HUD, Default) or one you saved.", "layers"],
+    ["Save Settings as Preset", "Save your current MODS settings under a name, to load them again from Presets.", "save"],
+    ["Save Backup File", "Save your settings, crosshairs and match history to a file.", "archive"],
     ["Load Backup File", "Restore data from a Better HUD backup.", "ul"],
-    ["Copy Support Info", "Copy diagnostics for a bug report.", "copytext"],
-    ["Welcome Guide", "Open the Better HUD setup guide.", "list"],
-    ["Remove All Mod Data", "Clear stored Better HUD data.", "trash"],
+    ["Copy Support Info", "Copy version, graphics and settings details for a bug report.", "support"],
+    ["Welcome Guide", "Open the three-step setup again with quick switches, a starter crosshair and where everything is.", "compass"],
+    ["Reset All Mod Settings", "Restore every MODS setting to its default.", "", true],
+    ["Remove All Mod Data", "Delete everything Better HUD saved in this browser and start fresh.", "trash", true],
   ];
 
-  const card = ([name, description, type = ""]) => {
+  const manageHTML = () => (
+    '<div class="manage-language"><b>Language</b><span>English ' + ico("chev") + '</span></div>' +
+    '<div class="manage-storage"><b>Local Storage</b><p>Better HUD: 186 B · History: 0 B · Crosshairs: 32 B<br>' +
+    'This site: 238 B. Approximate sizes; browser limits vary. Save a backup before clearing data.</p>' +
+    '<span class="manage-refresh">Refresh Usage</span></div>' +
+    MANAGE.map(([title, tip, icon, danger]) => `<div class="manage-tile${danger ? " danger" : ""}">${icon ? ico(icon) : ""}<b>${esc(title)}</b><small>${esc(tip)}</small></div>`).join("")
+  );
+
+  const card = ([name, description, type = "", enabled = false]) => {
     const head = `data-k="${esc(name)}"><b>${esc(name)}</b>`;
     if (type.startsWith("btn:")) return `<div class="mi" ${head}<span class="mbtn">${esc(type.slice(4))}</span></div>`;
-    if (type.startsWith("key:")) return `<div class="mi" ${head}<small>${esc(description)}</small><span class="mbtn">${esc(type.slice(4))}</span></div>`;
+    if (type.startsWith("key:")) return `<div class="mi key-row" ${head}<span class="key-controls"><span class="num">${esc(type.slice(4))}</span><span class="key-clear">Clear</span></span></div>`;
     if (type.startsWith("scale:")) {
       const [, min, max] = type.split(":").map(Number);
-      return `<div class="mi sld" ${head}<span class="num">1.00</span><div class="sl" style="--p:${(1 - min) / (max - min)}"><span class="sl-min">${min}</span>` +
-        `<span class="sl-track"><i class="sl-fill"></i><i class="sl-knob"></i></span><span class="sl-max">${max}</span></div></div>`;
+      const current = name === "FOV (Black Bars)" ? "1" : "1.00";
+      return `<div class="mi sld" ${head}<div class="sl" style="--p:${(1 - min) / (max - min)}"><span class="sl-min">${min}</span>` +
+        `<span class="sl-track"><i class="sl-fill"></i><i class="sl-knob"></i></span><span class="sl-max">${max}</span></div><span class="num">${current}</span></div>`;
     }
     const toggle = '<i class="tg"></i>';
     const control = type === "gear" ? `<span class="mi-ctl"><i class="gearb">${ico("gear")}</i>${toggle}</span>` : toggle;
-    return `<div class="mi" ${head}<small>${esc(description)}</small>${control}</div>`;
+    const fix = type.endsWith("fix");
+    const classes = "mi" + (enabled ? " on" : "") + (fix ? " game-fix" : "") + (type === "unavailable-fix" ? " unavailable" : "");
+    return `<div class="${classes}" ${fix ? "hidden " : ""}${head}<small>${esc(description)}</small>${control}</div>`;
   };
 
   function settingsHTML(active, shown) {
     const sidebar = SECTIONS.map(([id, name]) =>
       `<span class="chip${id === active ? " on" : ""}" data-p="${id}"${ADVANCED_PAGES.includes(id) ? " hidden" : ""}>${ico(id)}${esc(name)}</span>`).join("");
     const pages = SECTIONS.filter(([id]) => shown.includes(id)).map(([id, name]) => {
-      const [description, items] = PAGES[id] || ["Import, export and back up your mod data.", []];
-      const grid = id === "manage"
-        ? MANAGE.map(([title, tip, icon]) => `<div class="manage-tile">${ico(icon)}<b>${esc(title)}</b><small>${esc(tip)}</small></div>`).join("")
-        : items.map(card).join("");
+      const [description, items] = PAGES[id] || ["Back up, share or reset your MODS settings, or everything at once with a backup file.", []];
+      const grid = id === "manage" ? manageHTML() : items.map(card).join("");
       return `<div class="pg" data-p="${id}"${id === active ? "" : " hidden"}><div class="sec-h"><b>${esc(name)}</b><small>${esc(description)}</small></div><div class="grid">${grid}</div></div>`;
     }).join("");
     return `<div class="gw modw"><i class="gw-x"></i><p class="gw-title">Settings</p>${tabsHTML("mods")}<div class="mods">` +
@@ -471,18 +501,22 @@
     html: () => settingsHTML("hud", ["hud", "menus", "effects", "gameplay", "manage"]),
     async run(c) {
       const tab = id => c.$(`.chip[data-p="${id}"]`);
+      const pane = c.$(".mods-main");
       const open = id => c.click(tab(id), {
         then: () => {
           c.$$(".pg").forEach(page => (page.hidden = page.dataset.p !== id));
           c.$$(".chip").forEach(chip => chip.classList.toggle("on", chip.dataset.p === id));
+          pane.scrollTop = 0;
         },
       });
 
       await c.wait(650);
       c.cap("Menus", "Open Menus in the MODS sidebar.");
       await open("menus");
-      await c.wait(450);
+      await c.wait(1000);
       const setting = c.$('.mi[data-k="Advanced Settings"]');
+      pane.scrollTop = Math.max(0, setting.offsetTop - pane.clientHeight / 2);
+      await c.wait(350);
       await c.click(setting.querySelector(".tg"), {
         then: () => {
           setting.classList.add("on");
@@ -496,12 +530,27 @@
       c.cap("Effects", "Find the particle and visual effect controls.");
       await open("effects");
       await c.wait(1450);
-      c.cap("Gameplay", "Find controls such as Tab Out Key and FOV (Black Bars).");
+      c.cap("Gameplay", "Find Tab Out Key, FOV (Black Bars), Resize Everything and Game Fixes.");
       await open("gameplay");
-      await c.wait(1450);
+      await c.wait(1000);
+      const gear = c.$('.mi[data-k="Game Fixes"] .gearb');
+      await c.click(gear, { then: () => {
+        gear.classList.add("expanded");
+        c.$$(".game-fix").forEach(row => (row.hidden = false));
+      } });
+      if (!c.instant) pane.scrollTop = pane.scrollHeight;
+      await c.wait(1550);
+
       c.cap("Manage", "With Advanced Settings on, each Manage button shows its description.");
       await open("manage");
-      await c.wait(900);
+      await c.wait(1400);
+      if (!c.instant) {
+        const bottom = pane.scrollHeight - pane.clientHeight;
+        for (const offset of [Math.max(0, bottom - pane.clientHeight + 36), bottom]) {
+          pane.scrollTop = offset;
+          await c.wait(1250);
+        }
+      }
     },
   };
 
@@ -509,11 +558,11 @@
   const PF = [ // the profiles a player might have saved
     { c: "#ffffff", L: 19.5, W: 3.6, G: 8, ol: true },
     { c: "#ff3b30", arms: false, dot: 9, ol: true },
-    { c: "#13ff7a", L: 16, W: 5, G: 0, ol: true },
+    { c: "#7886ff", L: 16, W: 5, G: 0, ol: true },
     { c: "#00e5ff", L: 30, W: 2.5, G: 12, ol: false },
     { c: "#ffe100", L: 14, W: 4, G: 5, dot: 4, ol: true },
   ];
-  const PAL = ["#ffffff", "#000000", "#ff3b30", "#ff9a22", "#ffe100", "#13ff7a", "#00e5ff", "#ff00ff"];
+  const PAL = ["#ffffff", "#000000", "#ff3b30", "#ff9a22", "#ffe100", "#7886ff", "#00e5ff", "#ff00ff"];
   const VALO_CODE = "0;P;c;6;h;0;d;1;z;3;0l;8;0o;3;0a;1;1b;0";
   const VALO = { c: "#ff00ff", L: 20, W: 5, G: 7.5, dot: 7.5, ol: false };
   const thumb = p => `<svg viewBox="-48 -48 96 96" aria-hidden="true">${xhSVG(p)}</svg>`;
@@ -647,7 +696,7 @@
   const CHAT = {
     name: "chat",
     hold: 1900,
-    rest: [505, 370],
+    rest: [555, 315],
     html() {
       return `<div class="gscene chat-scene">${WORLD}<div class="chat"><div class="chat-log">` +
         message("SunnySide7", "19:38", "gg last round") + message("EggPro64", "19:39", "nice shot") +
@@ -665,7 +714,7 @@
       const input = c.$(".chat-in");
       const q = input.querySelector(".q");
       const suggestions = c.$(".sugg");
-      const keyAt = [455, 425];
+      const keyAt = [c.w * 0.62, c.h * 0.89];
       const say = (...line) => {
         log.insertAdjacentHTML("beforeend", message(...line));
         log.scrollTop = log.scrollHeight;
@@ -719,9 +768,10 @@
       await c.move(crosshair);
       const tip = c.$(".xtip");
       const [x, y] = c.pos(crosshair, 0.5, 0);
-      tip.style.left = clamp(x - 56, 4, c.w - 116) + "px";
-      tip.style.top = (y < 124 ? y + 28 : y - 120) + "px";
       tip.hidden = false;
+      const tipTop = y - tip.offsetHeight - 8;
+      tip.style.left = clamp(x - tip.offsetWidth / 2, 4, c.w - tip.offsetWidth - 4) + "px";
+      tip.style.top = (tipTop < 4 ? y + 24 : tipTop) + "px";
       await c.wait(1000);
       await confirm("crosshair", "save");
       c.toast('Saved the crosshair as "Chat_1". Pick it in Settings ▸ CROSSHAIR.', { ok: true });
@@ -737,7 +787,9 @@
       c.step(3);
       await c.key("Enter", keyAt);
       input.classList.add("focus");
-      await c.type(q, CHAT_CODES.link, { speed: 45, jitter: 15 });
+      await c.type(q, CHAT_CODES.link, {
+        speed: 45, jitter: 15, each: () => (input.scrollLeft = input.scrollWidth),
+      });
       await c.key("Enter", keyAt);
       say(CHAT_PLAYER, "19:42", "", "link");
       q.textContent = "";
@@ -1015,7 +1067,7 @@
     '<p class="fc-sub">Might help</p><div class="fc-item"><b>Raise Render Scale</b>At 1.5 the game draws two-thirds of the width and height.</div>' +
     '<p class="fc-sub">Details</p><dl class="fc-facts"><dt>Graphics</dt><dd>Intel UHD Graphics 620</dd><dt>Frame rate in the menu</dt><dd>36 FPS</dd>' +
     '<dt>Last match</dt><dd>41 FPS average</dd><dt>Render Scale</dt><dd>1</dd><dt>Anti-aliasing</dt><dd>On</dd></dl></div>' +
-    '<div class="dlg-foot"><span class="gbtn yolk">Copy</span><span class="gbtn blue fc-close">Close</span></div></div></div>';
+    '<div class="dlg-foot"><span class="gbtn">Copy</span><span class="gbtn blue fc-close">Close</span></div></div></div>';
 
   const FPS = {
     name: "FPS Check",
@@ -1051,19 +1103,19 @@
   };
 
   /* ───────── 7. Server Picker beside Game Mode ───────── */
-  const REGIONS = [["Singapore", 214], ["US West", 92], ["Sydney", 236], ["US Central", 61], ["US East", 38], ["Germany", 121], ["Chile", 158]];
-  const START_REGION = "Germany";
+  const REGIONS = [["Singapore", 112], ["US West", 92], ["Sydney", 212], ["US East", 38], ["Germany", 284], ["Chile", 330]];
+  const START_REGION = "Singapore";
 
   const SERVERS = {
     name: "Server Picker",
     hold: 2800,
     rest: [500, 245],
     html() {
-      return '<div class="home"><div class="home-btns"><span class="gbtn blue home-play">Play with Friends!</span>' +
-        `<span class="gbtn home-play">${ico("play")}Play</span><div class="gm"><b>Game Mode</b><span>Teams</span></div>` +
+      return '<div class="home"><div class="home-btns"><span class="gbtn blue home-play"><span>Play with<br>Friends!</span></span>' +
+        `<span class="gbtn home-play">${ico("play")}Play</span><div class="gm"><b>Game Mode</b><span>Captula the Spatula</span></div>` +
         `<div class="gm srv"><b>Server</b><span class="cur">${START_REGION}</span><ul class="gm-list" hidden>` +
         REGIONS.map(([region]) => `<li class="gm-opt${region === START_REGION ? " sel" : ""}" data-region="${esc(region)}"><span class="ck">✓</span>${esc(region)}<span class="ping">-</span></li>`).join("") +
-        '</ul></div></div></div>';
+        `</ul></div><span class="home-history">${ico("history")}</span></div></div>`;
     },
     async run(c) {
       const server = c.$(".gm.srv");
@@ -1076,11 +1128,10 @@
         server.classList.add("open");
         list.hidden = false;
       } });
-      for (const i of [4, 3, 1, 5, 6, 0, 2]) {
-        const ping = options[i].querySelector(".ping");
-        const ms = REGIONS[i][1];
+      for (const [index, [, ms]] of REGIONS.entries()) {
+        const ping = options[index].querySelector(".ping");
         ping.textContent = ms + "ms";
-        ping.classList.add(ms < 80 ? "g" : ms < 150 ? "y" : "r");
+        ping.classList.add(ms < 100 ? "good" : ms < 150 ? "fair" : "high");
         await c.wait(170);
       }
       await c.wait(1000);
@@ -1165,23 +1216,28 @@
   };
   try {
     document.querySelectorAll(".hero-title, .scene-copy h2, h2.rvg").forEach(splitWords);
-    // Steps, tags, buttons and facts come in one after another (--i).
-    document.querySelectorAll(".steps, .tags, .ctas, .facts").forEach(list => [...list.children].forEach((el, i) => el.style.setProperty("--i", i)));
+    // Steps, buttons and facts come in one after another (--i).
+    document.querySelectorAll(".steps, .ctas, .facts").forEach(list => [...list.children].forEach((el, i) => el.style.setProperty("--i", i)));
   } catch (e) { console.error(e); }
 
   // Reveal: what comes on screen together comes in together, top to bottom and left to right, one beat apart (--d);
   // a big batch is squeezed so its last item still starts within about 0.6 s.
+  const seenReveals = new WeakSet();
+  const reveal = (el, index = 0) => {
+    if (el.classList.contains("in")) return;
+    el.style.setProperty("--d", index);
+    el.style.setProperty("--reveal-rate", seenReveals.has(el) ? REVEAL_REVISIT_SPEED : 1);
+    seenReveals.add(el);
+    el.classList.add("in");
+  };
   const rio = new IntersectionObserver(entries => {
-    const batch = entries.filter(e => e.isIntersecting).map(e => {
+    const batch = entries.filter(e => e.isIntersecting && !e.target.classList.contains("in")).map(e => {
       const r = e.target.getBoundingClientRect();
       return { el: e.target, row: Math.round(r.top / 12), left: r.left };
     });
     batch.sort((a, b) => a.row - b.row || a.left - b.left);
     const f = batch.length > 8 ? 7 / (batch.length - 1) : 1;
-    batch.forEach(({ el }, k) => {
-      el.style.setProperty("--d", r2(k * f));
-      el.classList.add("in");
-    });
+    batch.forEach(({ el }, k) => reveal(el, r2(k * f)));
   }, { threshold: 0.12, rootMargin: "0px 0px -8% 0px" });
   // Replay: a reveal rearms only once it has left the screen completely (threshold 0, no margin), so it plays again
   // when it comes back from either direction, and hovering near the reveal line never makes it flicker.
@@ -1191,66 +1247,17 @@
   // Keyboard: whatever gets focus is shown at once, even before its reveal line.
   document.addEventListener("focusin", e => {
     const el = e.target.closest && e.target.closest(".rv, .rvg");
-    if (el && !el.classList.contains("in")) { el.style.setProperty("--d", 0); el.classList.add("in"); }
+    if (el) reveal(el);
   });
   // At the very end of the page nothing can scroll past the line 8% above the bottom: show whatever is left.
   addEventListener("scroll", () => {
     if (innerHeight + scrollY < document.documentElement.scrollHeight - 4) return;
     document.querySelectorAll(".rv:not(.in), .rvg:not(.in)").forEach(el => {
-      if (el.getBoundingClientRect().bottom > 0) el.classList.add("in");
+      if (el.getBoundingClientRect().bottom > 0) reveal(el);
     });
   }, { passive: true });
   BH.page = true; // the head script keeps html.motion only once this is set
   if (reduce.addEventListener) reduce.addEventListener("change", () => root.classList.toggle("motion", !reduce.matches));
-
-  /* ───────── "New in 6.8–6.9": one whole tag at a time ───────── */
-  // Without the script the strip scrolls (CSS). Here it slides one tag to the left, so the next tag starts just past
-  // the label, then rests. After the last tag it shows the first one again (from the second copy) and jumps home
-  // unseen. It waits while the mouse is over the tags, off screen, in a hidden tab, with reduced motion, or paused.
-  try {
-    const ticker = document.querySelector(".ticker");
-    const track = ticker && ticker.querySelector(".ticker-track");
-    const win = ticker && ticker.querySelector(".ticker-win");
-    if (track && win && track.children.length > 1) {
-      const tags = [...track.querySelectorAll(".tk")];
-      const n = track.children[0].children.length;
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "tk-btn";
-      ticker.append(btn);
-      ticker.classList.add("step");
-      let k = 0, timer = 0, over = false, seen = false, paused = false;
-      const place = slide => {
-        track.style.transition = slide ? "transform .65s cubic-bezier(.65, 0, .35, 1)" : "none";
-        track.style.transform = `translateX(${-tags[k].offsetLeft}px)`;
-      };
-      const plan = () => {
-        clearTimeout(timer);
-        timer = seen && !over && !paused && !document.hidden && !reduce.matches ? setTimeout(next, 2700) : 0;
-      };
-      const next = () => {
-        if (k >= n) { k -= n; place(false); void track.offsetWidth; }
-        k++;
-        place(true);
-        plan();
-      };
-      const label = () => {
-        btn.innerHTML = ico(paused ? "play" : "pause");
-        btn.setAttribute("aria-label", `${paused ? "Play" : "Pause"} the new features`);
-      };
-      btn.addEventListener("click", () => { paused = !paused; label(); plan(); });
-      win.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") { over = true; plan(); } });
-      win.addEventListener("pointerleave", () => { over = false; plan(); });
-      new IntersectionObserver(([e]) => { seen = e.isIntersecting; plan(); }).observe(ticker);
-      document.addEventListener("visibilitychange", plan);
-      if (reduce.addEventListener) reduce.addEventListener("change", () => { k = 0; place(false); plan(); });
-      // Tag widths change when the fonts arrive and at the breakpoints: keep the resting tag in place.
-      if ("ResizeObserver" in window) new ResizeObserver(() => place(false)).observe(track);
-      else addEventListener("resize", () => place(false));
-      label();
-      place(false);
-    }
-  } catch (e) { console.error(e); }
 
   // The hero comes in once its fonts are in (at most 1.5 s), and the reveals start with it.
   const ready = () => {
