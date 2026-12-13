@@ -308,7 +308,6 @@ button { font: inherit; color: inherit; }
 }
 .stage[data-demo="tour"] .sb { padding: 10px 11px; }
 .stage[data-demo="tour"] .mi { min-height: 71px; }
-.stage[data-demo="tour"] :is(.mi.sld, .mi.key-row) { min-height: 56px; }
 .stage[data-demo="tour"] .gfoot { height: 43px; }
 .stage[data-demo="tour"] .gbtns .gbtn { min-height: 38px; }
 /* MODS tab: sidebar + pages (12-settings-css) */
@@ -362,14 +361,15 @@ button { font: inherit; color: inherit; }
 .mi > .mi-ctl { grid-column: 2; grid-row: 1 / span 2; align-self: center; display: flex; align-items: center; gap: 8px; }
 .gearb { display: grid; place-items: center; width: 28px; height: 28px; border: 2px solid var(--blue); border-radius: 8px; background: rgba(255, 255, 255, .5); color: var(--ink); }
 .gearb svg { width: 16px; height: 16px; }
-/* The released MODS slider and hotkey rows span both columns. */
-.mi.sld, .mi.key-row { grid-column: 1 / -1; min-height: 56px; align-items: center; }
-.mi.sld { grid-template-columns: minmax(0, 1fr) minmax(0, 1.28fr) 84px; grid-template-rows: auto; }
-.mi.sld > .sl { grid-column: 2; grid-row: 1; grid-template-columns: auto 1fr auto; }
-.mi.sld > .num { grid-column: 3; grid-row: 1; height: 32px; }
-.mi.key-row { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); grid-template-rows: auto; }
-.key-controls { display: flex; align-items: center; gap: 14px; }
-.key-controls .num { width: 100px; height: 32px; }
+/* Sliders and key pickers are half-width tiles since 6.9.10: name and value on top, the control underneath. */
+.mi.sld, .mi.key-row { align-items: center; row-gap: 5px; }
+.mi.sld > .num { grid-column: 2; grid-row: 1; width: 66px; height: 26px; }
+.mi.sld > .sl { grid-column: 1 / -1; grid-row: 2; grid-template-columns: 1fr auto; gap: 8px; padding-top: 5px; }
+.mi.sld .sl-track { grid-column: 1 / -1; grid-row: 1; }
+.mi.sld :is(.sl-min, .sl-max) { grid-row: 2; line-height: 1; }
+.key-controls { display: contents; }
+.key-controls .num { grid-column: 1 / -1; grid-row: 2; height: 28px; }
+.key-controls .key-clear { grid-column: 2; grid-row: 1; }
 .key-clear { color: var(--ink); font-size: 13px; font-weight: 800; text-decoration: underline; }
 .gearb.expanded { background: rgba(12, 87, 111, .12); }
 .gearb.expanded svg { transform: rotate(90deg); }

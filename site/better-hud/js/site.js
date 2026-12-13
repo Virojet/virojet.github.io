@@ -397,8 +397,10 @@
       ["Server Picker", "Adds a server region picker with live ping readouts to the home screen, beside Game Mode.", "", true],
       ["Match History Button", "Shows a Match History button beside the Server selector on the home screen.", "", true],
       ["Rejoin Button", "For 5 minutes after you leave a match, offers a Rejoin button on the home screen.", "", true],
+      ["Auto-Accept Friend Requests", "Accepts every friend request you get, like Accept in the Friends window."],
       ["Auto-pick Best Server", "Waits for the region pings and switches to a substantially faster server.", "", true],
       ["Pause-Menu Volume Slider", "Adds an extra master volume slider directly under the pause weapon selection.", "", true],
+      ["Pause-Menu FOV Slider", "Adds a Field of View slider with a Reset FOV button to the pause menu.", "", true],
       ["Favorite Stars", "Adds a star button to each inventory item so you can favorite it."],
       ["Only Show Favorites", "Filters the inventory to starred items."],
       ["Favorites First", "Sorts starred items to the front of the inventory."],
@@ -417,22 +419,20 @@
       ["Hide Bullets", "Hides visible bullet projectiles."],
       ["Disable All Particles", "Hides the effects on this page together. Smoke stays visible."],
     ]],
-    gameplay: ["Classic skins and sounds, keys, field of view and fixes for bugs in the game.", [
+    gameplay: ["Classic sounds, keys, fullscreen and fixes for bugs in the game.", [
       ["Legacy Sounds", "Restores the classic weapon and game sound effects."],
       ["Auto Fullscreen", "Goes fullscreen when you click into a match."],
       ["Tab Out Key", "", "key:Tab"],
-      ["FOV (Black Bars)", "", "scale:1:1.8"],
-      ["Resize Everything", "With FOV (Black Bars) above 1, fits the HUD and menus between the bars too."],
       ["Game Fixes", "Workarounds for bugs in the game itself. The gear opens each fix.", "gear", true],
       ["Chick'n Winner Fix", "Brings back the Chick'n Winner panel if it opens blank.", "fix", true],
       ["Early Respawn Guard", "Keeps an early Play click from restarting the respawn countdown.", "fix", true],
       ["Blank Egg Fix", "Ignores an extra Leave Game confirmation click and redraws a blank egg.", "fix", true],
-      ["Spectate Camera Fix", "Not available in Shell Shockers 1.1. The spectate camera is part of the game’s newer engine.", "unavailable-fix", true],
       ["Chat While Dead", "Pressing Enter right after you die opens chat without pressing Esc first.", "fix", true],
     ]],
     fps: ["Raise your frame rate and set up the FPS and ping readout.", [
       ["Uncap FPS", "Runs the game’s frames back to back while you’re spawned in.", "gear"],
-      ["Uncap Menu FPS", "Lifts the frame cap on menus and on the death screen. Reload to apply."],
+      ["Target FPS", "", "limit:1000"],
+      ["Menu FPS", "", "limit:1000"],
       ["Disable Anti-Aliasing", "Turns off edge smoothing. Reload to apply."],
       ["Hide FPS", "Hides the FPS display."],
       ["Hide Ping", "Hides the ping display."],
@@ -468,11 +468,14 @@
     const head = `data-k="${esc(name)}"><b>${esc(name)}</b>`;
     if (type.startsWith("btn:")) return `<div class="mi" ${head}<span class="mbtn">${esc(type.slice(4))}</span></div>`;
     if (type.startsWith("key:")) return `<div class="mi key-row" ${head}<span class="key-controls"><span class="num">${esc(type.slice(4))}</span><span class="key-clear">Clear</span></span></div>`;
+    if (type.startsWith("limit:")) {
+      return `<div class="mi sld" ${head}<div class="sl" style="--p:0"><span class="sl-min">Off</span>` +
+        `<span class="sl-track"><i class="sl-fill"></i><i class="sl-knob"></i></span><span class="sl-max">${esc(type.slice(6))}</span></div><span class="num">Off</span></div>`;
+    }
     if (type.startsWith("scale:")) {
       const [, min, max] = type.split(":").map(Number);
-      const current = name === "FOV (Black Bars)" ? "1" : "1.00";
       return `<div class="mi sld" ${head}<div class="sl" style="--p:${(1 - min) / (max - min)}"><span class="sl-min">${min}</span>` +
-        `<span class="sl-track"><i class="sl-fill"></i><i class="sl-knob"></i></span><span class="sl-max">${max}</span></div><span class="num">${current}</span></div>`;
+        `<span class="sl-track"><i class="sl-fill"></i><i class="sl-knob"></i></span><span class="sl-max">${max}</span></div><span class="num">1.00</span></div>`;
     }
     const toggle = '<i class="tg"></i>';
     const control = type === "gear" ? `<span class="mi-ctl"><i class="gearb">${ico("gear")}</i>${toggle}</span>` : toggle;
@@ -530,7 +533,7 @@
       c.cap("Effects", "Find the particle and visual effect controls.");
       await open("effects");
       await c.wait(1450);
-      c.cap("Gameplay", "Find Tab Out Key, FOV (Black Bars), Resize Everything and Game Fixes.");
+      c.cap("Gameplay", "Find Legacy Sounds, Auto Fullscreen, Tab Out Key and Game Fixes.");
       await open("gameplay");
       await c.wait(1000);
       const gear = c.$('.mi[data-k="Game Fixes"] .gearb');
